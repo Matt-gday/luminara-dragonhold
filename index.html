@@ -128,6 +128,7 @@ html,body{height:100%;background:#0b0810;overflow:hidden;color:var(--ink);
 .q h4{font-size:calc(var(--fs)*1.05)}
 .q h4 .tag{font-size:calc(var(--fs)*.7);background:var(--edge);color:#fff;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle}
 .q h4 .tag.main{background:#b8860b}.q h4 .tag.side{background:#3e7a32}
+.qold{display:block;width:100%;text-align:left;margin:8px 0 4px;padding:4px 10px;font:inherit;border:2px solid var(--edge);border-radius:6px;background:#efe0b8;color:var(--ink);cursor:pointer}
 .q h4 .qhint{float:right;font:inherit;font-size:calc(var(--fs)*.75);padding:0 8px;margin-left:8px;border:2px solid var(--edge);border-radius:6px;background:#f4e6c0;color:var(--ink);cursor:pointer}
 .q h4 .qhint:hover{background:#fff2b0}
 .modal .hstep{opacity:.7;font-size:calc(var(--fs)*.85);margin-bottom:6px}
@@ -183,6 +184,23 @@ html,body{height:100%;background:#0b0810;overflow:hidden;color:var(--ink);
 .cg-area{display:flex;justify-content:center;margin:6px 0}
 .cg-grid{--cs:min(calc(var(--fs)*3.2),64px);display:grid;grid-template-columns:repeat(4,var(--cs));grid-template-rows:repeat(3,var(--cs));gap:3px;padding:8px;background:repeating-linear-gradient(90deg,#8a5a30 0 calc(var(--cs)/2),#7a4e28 calc(var(--cs)/2) var(--cs));border:4px solid #4a2e18;border-radius:6px}
 .cg-cell{border:2px dashed rgba(255,230,180,.35);border-radius:4px;cursor:pointer}
+.modal.cellar{width:min(94%,660px)}
+.cp-grid{--cs:min(calc(var(--fs)*2.6),52px,8vh);display:grid;grid-template-columns:repeat(6,var(--cs));grid-template-rows:repeat(5,var(--cs));gap:2px;padding:6px;margin:0 auto;width:max-content;background:#5a5a62;border:4px solid #3a3a44;border-radius:6px}
+.cp-grid>*{border-radius:4px;border:0;padding:0;min-width:0;min-height:0;font:inherit}
+.cp-floor{background:repeating-linear-gradient(45deg,#7a7a84 0 6px,#72727c 6px 12px)}
+.cp-wall{background:#4a3a2a;box-shadow:inset 0 -6px 0 #3a2a1a}
+.cp-corner{background:repeating-linear-gradient(45deg,#8a7a50 0 6px,#7e6e46 6px 12px);outline:2px dashed #e0c070;outline-offset:-5px}
+.cp-barrel{background:radial-gradient(circle at 40% 35%,#c8925a 0 30%,#8a5a30 31% 62%,#4a4a54 63% 68%,#8a5a30 69%);cursor:pointer;box-shadow:0 3px 0 #3a2414}
+.cp-barrel.sel{outline:3px solid #ffd860;outline-offset:-1px}
+.cp-barrel.home{filter:brightness(1.15)}
+.cp-wrap{display:flex;gap:18px;align-items:center;justify-content:center}
+.cp-arrows{display:grid;grid-template-columns:repeat(3,auto);grid-template-rows:repeat(3,auto);gap:4px}
+.cp-arrows button{font:inherit;font-size:calc(var(--fs)*1.2);min-width:2.2em;min-height:2em;padding:2px 8px;border:2px solid var(--edge);border-radius:6px;background:#f4e6c0;color:var(--ink);cursor:pointer}
+.cp-arrows button:disabled{opacity:.45;cursor:default}
+.cp-arrows [data-d=up]{grid-column:2;grid-row:1}.cp-arrows [data-d=left]{grid-column:1;grid-row:2}.cp-arrows [data-d=right]{grid-column:3;grid-row:2}.cp-arrows [data-d=down]{grid-column:2;grid-row:3}
+.modal.cellar .cg-msg{min-height:1.2em;margin:6px 0 0;text-align:center}
+.cp-side{display:flex;flex-direction:column;align-items:center;gap:10px}
+.cp-side .modal-btns{margin:0;justify-content:center}
 .cg-tray{--cs:min(calc(var(--fs)*3.2),64px);display:flex;align-items:center;gap:8px;min-height:calc(var(--cs) + 12px);padding:6px;background:#c8b088;border:3px dashed #8a6a40;border-radius:8px;flex-wrap:wrap}
 .cg-label{font-size:calc(var(--fs)*.8);opacity:.8}
 .cg-tray .cg-piece{width:calc(var(--cs) * var(--w));height:calc(var(--cs) * var(--h))}
@@ -291,7 +309,7 @@ body.panelopen #touch{display:none}
       <div class="row hearts" id="hHearts"></div>
       <div class="row" id="hLightRow">✦ Light <div class="bar"><i id="hLight"></i></div></div>
       <div class="row" id="hLvlRow">Lv <b id="hLvl">1</b> <div class="bar xp"><i id="hXp"></i></div></div>
-      <div class="row" id="hCoinRow">🪙 <span id="hCoins">0</span> copper</div>
+      <div class="row" id="hCoinRow">🪙 <span id="hCoins">0 copper</span></div>
     </div>
     <div id="objective" style="display:none"></div>
     <div id="compassTag" style="display:none">next goal</div>

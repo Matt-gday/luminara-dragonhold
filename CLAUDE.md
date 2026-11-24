@@ -88,9 +88,15 @@ then `docs/chapter-2-plan.md` (the design for the chapter being built).
   Winston's coins) → summary, credits.
   Side stories: Precious Moments (butterflies), The Runaway Ball, A Wish at the Fountain, A Shoe for Clover,
   Old Maud's Golden Leaves, A Rare Sight (the fox).
-- **Chapter Two "The Dark Forest" (stage 1 of 4 built, hidden):** Ronald's loose wheel, lighting the lantern with flint
-  and steel, the lumina wisp (the origin of her name), the misty bog, the owls, mist burned back by the raised lantern,
-  "Awooooo…" and the deer that walks upright, a sun shower near Lesterfield. Stages 2–4 are designed in the plan.
+- **Chapter Two "The Dark Forest" (built, hidden behind preview until Matt has played it):** Ronald's loose wheel,
+  lighting the lantern with flint and steel, the lumina wisp (the origin of her name), the misty bog, the owls, mist
+  burned back by the raised lantern, "Awooooo…" and the deer that walks upright, a sun shower → Lesterfield: the
+  weaponsmith, the tavern cellar barrel puzzle, Lorden's wage (silver coins), Jorren's test (the key changes shape, the
+  letter), rabbit stew, Gus at the stables → the Inn: Gwendolyn, three books, The Book of Aetheryon, Kalora's map copied
+  against the lantern, the comb in the morning, goodbye hug → Market Morning: musicians, the trinket stall and Helena,
+  Madame Beatrice, plum jam, the bookshop missed on the first pass, the key opens the agate book, Helena carries it to
+  the stables → summary, credits.
+  Side stories: The Lumina, The Owls, A Good Read, Madame Beatrice, Plum Jam, The Song of Aetheryon.
 
 ## Agreed rules (always / never)
 
@@ -217,10 +223,10 @@ One-time setup: install Node.js (LTS), then in the project folder run `npm insta
   `node tests/shots.js`, `ch2shots.js`, `titlenew.js` (desktop and phone screenshots into `tests/out/`),
   `node tests/controller.js` (a pretend Xbox controller plays through the menus, tips and dialogue),
   `node tests/ch2wheel.js` (Ronald's wheel played like a player: the screen edges, the half-hidden rock),
-  `node tests/ch2start.js` (Start at Chapter Two: preview only, its own save slot).
+  `node tests/ch2start.js` (Start at Chapter Two: preview only, its own save slot),
+  `node tests/ch2order.js` (Lesterfield out of order, reloads at night and on market morning, the cellar puzzle by clicking).
 - Tests use the debug hooks in `G.dbg` (auto-advance dialogue, act on a target, place the player, exits, reachability).
-  Expected "unreachable" results in reach.js: the exit blocked by Ronald's stuck wagon, the bog exit hidden by mist,
-  and the hidden wagon after the wheel is fixed.
+  Expected "unreachable" results in reach.js: the bog's exit to Lesterfield while the mist hides the trail.
 - Before every commit: `py build.py`; the playthrough of the whole chapter with no errors; the reachability check;
   a check of any out-of-order route touched; **look at screenshots on desktop (1280×720) and phone landscape.**
 - Commit messages: plain English, explain what changed for the player.

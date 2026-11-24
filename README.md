@@ -43,7 +43,7 @@ The game follows Lisa's book, *Luminara the Light-Bearer*, scene by scene. Lisa'
 | Game chapter | Book chapters | Status |
 |---|---|---|
 | One: The Light-Bearer | 1 The Light-Bearer, 2 The Journey | **Playable** |
-| Two: The Dark Forest | 3 to 6 (the forest, Lesterfield, Gwendolyn, the market) | Being built: stage 1 of 4 done (hidden; open the game with `?preview` to see it) |
+| Two: The Dark Forest | 3 to 6 (the forest, Lesterfield, Gwendolyn, the market) | Built, being play-tested (hidden; open the game with `?preview` and choose **Start at Chapter Two**) |
 | Three: The Dragon Tamer | 7 to 8 (Savaric, the guild's quest, the cottage) | Planned |
 | Four: The Gateway | 9 to 11 (the Ruined Keep, the wolves, the gateway) | Planned |
 | Five: Vaeloria | 12 to 13 (the cyan realm, locking the gateway) | Planned |

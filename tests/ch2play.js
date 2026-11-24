@@ -1,5 +1,5 @@
-// Chapter Two, stage 1 (the Dark Forest): full playthrough from a finished Chapter One save.
-// Chapter Two (preview) stage 1 playthrough from a finished Chapter One save.
+// Chapter Two (preview), the whole chapter played in order from a finished Chapter One save:
+// the Dark Forest, Lesterfield, the Inn, Market Morning, and the end of the chapter at the stables.
 const { chromium } = require('playwright');
 const path = require('path'), { pathToFileURL } = require('url'), fs = require('fs');
 const GAME = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
@@ -7,7 +7,7 @@ const OUTDIR = path.join(__dirname, 'out') + path.sep; fs.mkdirSync(OUTDIR, { re
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const errs = []; p.on('pageerror', e => errs.push('PAGEERROR ' + e.message + '\n' + e.stack)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  const log = [];
+  const log = []; const _push = log.push.bind(log); log.push = (...a) => { a.forEach(x => console.log(x)); return _push(...a); };
   const E = (fn, a) => p.evaluate(fn, a);
   const idle = () => E(() => G.dbg.idle());
   const hook = () => E(() => { window.__t = window.__t || []; for (const k of ['say', 'think', 'narrate', 'notice']) { const f = G[k]; if (f.__h) continue; const w = function (...a) { window.__t.push(k + ' ' + (k === 'say' ? a[0] + ': ' + a[1] : String(a[0]).replace(/<[^>]+>/g, ''))); return f.apply(this, a); }; w.__h = 1; G[k] = w; } });
@@ -60,7 +60,48 @@ const OUTDIR = path.join(__dirname, 'out') + path.sep; fs.mkdirSync(OUTDIR, { re
     await walk(19, 33, 'down', 900); await step('sun shower');
     await walk(15, 41, 'down', 900); await step('edge of the forest');
     log.push('journal: ' + await E(() => G.S.journal.join(',')) + ' | quests: ' + JSON.stringify(await E(() => G.S.q)));
+    // ---- Lesterfield (book ch4)
+    await E(() => G.dbg.place(23, 10, 'right')); await step('arrive in Lesterfield');
+    await p.screenshot({ path: OUTDIR + 'c2_lester_arrive.png' });
+    await act('smith'); await act('gus'); await step('Gus before the delivery');
+    await act('ltav_door'); await step('the tavern');
+    await act('lorden'); await exit('lcellar'); await step('the cellar');
+    await act('cbarrel55'); await step('barrels into the ale corner, wage paid');
+    await exit('ltavern'); await act('lorden'); await step('asked Lorden about Jorren');
+    await exit('jroom'); await step('upstairs'); await act('jorren'); await step("Jorren's test");
+    await exit('ltavern'); await act('fireTable'); await step('rabbit stew');
+    await exit('lesterfield'); await act('gus'); await step('the stables');
+    await p.screenshot({ path: OUTDIR + 'c2_lester_evening.png' });
+    // ---- the Inn (book ch5)
+    await act('linnH_door'); await step('the inn'); await act('gwen'); await step('Gwendolyn, booked, in the room');
+    await act('ibed'); await act('bookshelf', null, [0]); await act('bookshelf', null, [1]); await act('bookshelf', null, [2]); await step('three books');
+    await exit('linn'); await act('gwen'); await step('dinner');
+    await exit('lroom'); await act('bookshelf', null, [3]); await step('the Book of Aetheryon');
+    await exit('linn'); await step('try to go out at night (evening)');
+    await exit('lroom'); await act('ibed'); await step('asleep, then awake in the night');
+    await p.screenshot({ path: OUTDIR + 'c2_inn_night.png' });
+    await act('ibed'); await act('aethBook'); await step('the hidden map');
+    await act('ibed'); await exit('linn').catch(() => {}); await step('keeping the map? going out?');
+    await act('roomTable'); await act('roomLantern', 'kaloraMap'); await step('map copied');
+    await act('aethBook', 'kaloraMap'); await act('aethBook'); await step('map and book put back');
+    await act('ibed'); await step('morning');
+    await exit('linn').catch(() => {}); await step('leave with tangled hair?');
+    await E(() => G.dbg.useSelf('comb')); await idle(); await act('roomLantern'); await step('hair braided, lantern taken');
+    await exit('linn'); await exit('lesterfield').catch(() => {}); await step('leave without goodbye?');
+    await act('gwen'); await step('goodbye, Gwen');
+    // ---- Market Morning (book ch6)
+    await exit('lesterfield'); await step('market morning');
+    await p.screenshot({ path: OUTDIR + 'c2_market.png' });
+    await act('llib_door'); await step('the dusty shop window (missed on the first pass)');
+    await act('musicA'); await act('musicB'); await act('musicC'); await step('the song of Aetheryon');
+    await act('trinket', null, [0, 0]); await step('Helena, and Madame Beatrice');
+    await act('jamseller', null, [0]); await step('plum jam');
+    await act('llib_door'); await step('the Enchanted Library');
+    await act('bookkeeper'); await act('lockedBook', 'squareKey'); await act('bookkeeper', null, [0]); await step('the book, opened and bought');
+    await exit('lesterfield'); await step('Helena carries the book');
+    await walk(38, 22, 'down', 1200); await p.waitForTimeout(500); await idle(); await step('the stables: end of chapter two');
+    log.push('end: ' + JSON.stringify(await E(() => ({ mode: G.dbg.mode, ch2Done: !!G.S.flags.ch2Done, q: G.S.q, coins: G.S.coins, journal: G.S.journal }))));
   } catch (e) { log.push('THREW ' + e.message.split('\n')[0]); await p.screenshot({ path: OUTDIR + 'c2_fail.png' }); }
-  console.log(log.join('\n')); console.log(errs.join('\n') || 'no errors');
+  console.log(errs.join('\n') || 'no errors');
   await b.close();
 })();

@@ -98,6 +98,8 @@ const AUDIO = (() => {
     lute(t) { [0, 4, 7, 12].forEach((s, i) => tone(294 * Math.pow(2, s / 12), t + i * 0.09, 0.6, 'triangle', 0.1)); },
     snap(t) { [0, 4, 7].forEach((s, i) => tone(294 * Math.pow(2, s / 12), t + i * 0.09, 0.25, 'triangle', 0.1)); tone(1400, t + 0.3, 0.4, 'sawtooth', 0.07, sfxBus, { slide: 260 }); noise(t + 0.3, 0.05, 0.25, 3200, 'highpass'); },
     munch(t) { for (let i = 0; i < 3; i++) noise(t + i * 0.13, 0.08, 0.15, 800, 'lowpass'); },
+    creak(t) { tone(180, t, 0.35, 'sawtooth', 0.04, sfxBus, { slide: 140, vib: 9 }); tone(240, t + 0.3, 0.3, 'sawtooth', 0.03, sfxBus, { slide: 200, vib: 11 }); },
+    caw(t) { noise(t, 0.16, 0.22, 1300, 'bandpass', sfxBus, 400); noise(t + 0.24, 0.2, 0.2, 1100, 'bandpass', sfxBus, 400); },
     swish(t) { noise(t, 0.25, 0.12, 2000, 'bandpass', sfxBus, 500); },
   };
   function sfx(name, arg) { if (!ctx || muted) return; const f = SFX[name]; if (f) f(ctx.currentTime + 0.005, arg); }

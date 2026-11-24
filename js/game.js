@@ -624,6 +624,10 @@ const G = (() => {
       if (!bx) p.x = nx; if (!by) p.y = ny;
       if ((bx || by) && !p.path.length) checkDoorBump(bx || by, mx, my);
       if ((bx && by) && p.path.length) { p.path = []; p.pendingAct = null; }
+      // stuck on a path (someone standing in the way)? give up after a moment, so a scripted walk can never hang a scene
+      const moved = Math.abs(p.x - (p.lastX ?? p.x)) + Math.abs(p.y - (p.lastY ?? p.y)); p.lastX = p.x; p.lastY = p.y;
+      if (p.path.length && moved < 0.05) { p.stuckT = (p.stuckT || 0) + dt; if (p.stuckT > 0.6) { p.path = []; p.pendingAct = null; p.stuckT = 0; } } else p.stuckT = 0;
+      if (!p.path.length && p.scripted) { const r = p.scripted; p.scripted = null; r(); }
       p.t += dt * 8; p.frame = Math.floor(p.t) % 4;
       if (p.z === 0) { stepT += dt; if (stepT > (drive ? 0.36 : 0.28)) { stepT = 0; AUDIO.sfx(drive ? 'clop' : M.particles === 'leaves' && GFX.hash(Math.floor(p.x / 16), Math.floor(p.y / 16), 4) < 0.3 ? 'leaf' : 'step'); } }
       checkExits();
@@ -720,6 +724,7 @@ const G = (() => {
 
   function raiseLight() {
     if (!S.flags.lanternLit) return;
+    if (S.flags.lanternOnTable) { toast('Your lantern is on the table.', null, null, 2500); return; }
     if (S.light < 1) { AUDIO.sfx('no'); toast('Your lantern needs a moment to brighten again.', null, null, 3500); return; }
     S.light--; lightRegen = 0; hud();
     AUDIO.sfx('flash'); fx.push({ kind: 'flash', x: player.x, y: player.y - 14, t: 0.6, r: 0 });
@@ -928,7 +933,7 @@ const G = (() => {
     ctx.drawImage(shadowC, 0, 0); ctx.restore();
   }
   function shadow(x, y, w = 6, a = 0.3) { ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.4, 0, 0, 7); ctx.fill(); }
-  function playerSpriteName() { return S.flags.playerSprite || (!S.flags.cloak ? 'luminaraNoCloak' : !S.flags.hasLantern ? 'luminaraCloak' : 'luminara'); }
+  function playerSpriteName() { return S.flags.playerSprite || (!S.flags.cloak ? 'luminaraNoCloak' : !S.flags.hasLantern || S.flags.lanternOnTable ? 'luminaraCloak' : 'luminara'); }
   function playerSprite() { return GFX.CHAR[playerSpriteName()]; }
   // A horse and covered wagon with its driver (x, y: the ground below the driver's seat).
   function drawRig(x, y, horse, driver, dir, frame) {
@@ -1081,7 +1086,7 @@ const G = (() => {
   }
   function lightsList() {
     const L = [];
-    if (S.flags.lanternLit && !S.flags.playerSprite) {
+    if (S.flags.lanternLit && !S.flags.lanternOnTable && !S.flags.playerSprite) {
       const r = (S.flags.lanternFull ? 62 : 40) + S.lvl * 3 + Math.sin(time * 9) * 1.5;
       L.push({ x: player.x, y: player.y - (drive ? 16 : 10) - player.z, r, c: '255,210,120' });
     } else L.push({ x: player.x, y: player.y - 10, r: 22, c: '200,200,255' });
@@ -1324,7 +1329,9 @@ const G = (() => {
     light: () => ({ target: '#hLightRow', title: 'Lantern light', text: `This bar shows your lantern's light. ${ctl('{Press:light}')} to hold your lantern high and light up the darkness further. It uses a little light, and refills by itself.` }),
     hearts: () => ({ target: '#hHearts', title: 'Courage', text: `These hearts are Luminara's courage. Goblinites take one away if they catch her — keep them back with ${keyName('light', 'Raise Light')}. Hearts come back slowly, and if they run out she just picks herself up again.` }),
     xp: () => ({ target: '#hLvlRow', title: 'Experience', text: 'Helping people earns <b>experience</b>. Fill the blue bar to reach a new <b>level</b> — Luminara gets braver (more hearts) and her lantern shines brighter.' }),
-    coins: () => ({ target: '#hCoinRow', title: 'Copper coins', text: 'Your copper coins. Spend them at shops and stalls around Kraxenville.' }),
+    coins: () => ({ target: '#hCoinRow', title: 'Coins', text: 'Your coins. Spend them at shops and stalls. Ten copper make one silver.' }),
+    silver: () => ({ target: '#hCoinRow', title: 'Silver coins', text: 'Ten copper coins make one <b>silver</b> coin. Bigger jobs pay in silver, and things like stables and inns cost silver too.' }),
+    heave: () => ({ target: null, title: 'Heavy barrels', text: ctl('Barrels roll until something stops them. {Act:a barrel} to choose it, then pick a direction to heave it that way. Get every barrel into the ale corner. {Btn:Start again} if one gets stuck.') }),
     journal: () => ({ target: '#bar [data-k=quest]', title: 'Your journal', text: `Memories and discoveries are written in your <b>Journal</b>. Open <b>Quests</b>${isPad() ? ' ' + glyph('quest') : ''} and choose the <b>Journal</b> tab to read it.` }),
     hint: () => ({ target: '#panelBody .qhint', title: 'Stuck?', text: `If you ever get stuck, ${ctl('{btn:Hint}')} next to a quest for a small nudge with just the next step. Asking again gives a clearer hint.` }),
     map: () => ({ target: '#bar [data-k=map]', title: 'Your map', text: `You copied the map of the Kingdom of Krax! Open ${keyName('map', 'Map')} any time to see where you are.` }),
@@ -1390,7 +1397,7 @@ const G = (() => {
     $('hLvl').textContent = S.lvl;
     const a = LEVELS[S.lvl - 1] || 0, b = LEVELS[S.lvl] || (a + 200);
     $('hXp').style.width = Math.min(100, (S.xp - a) / (b - a) * 100) + '%';
-    $('hCoins').textContent = S.coins;
+    $('hCoins').textContent = money(S.coins);
     const ob = STORY.objective ? STORY.objective() : '';
     $('objective').innerHTML = ob ? `<b>Goal:</b> ${ob}` : ''; $('objective').style.display = ob && mode === 'play' ? 'block' : 'none';
     if (ob && ob !== lastGoal) { if (lastGoal) { const o = $('objective'); o.classList.remove('flash'); void o.offsetWidth; o.classList.add('flash'); } lastGoal = ob; }
@@ -1469,7 +1476,9 @@ const G = (() => {
     }
     hud();
   }
-  function addCoins(n) { S.coins += n; tipLater('coins'); if (n > 0) { AUDIO.sfx('coin'); notice(`+${n} copper`, 'coin', { kind: 'coin' }); } hud(); }
+  // Coins are kept as copper; ten copper make one silver (Chapter Two pays and charges in silver).
+  function money(n) { n = Math.max(0, Math.round(n || 0)); const s = Math.floor(n / 10), c = n % 10; return s ? `${s} silver` + (c ? ` ${c} copper` : '') : `${c} copper`; }
+  function addCoins(n) { S.coins += n; tipLater('coins'); if (n > 0) { AUDIO.sfx('coin'); notice(`+${money(n)}`, n >= 10 ? 'silver' : 'coin', { kind: 'coin' }); if (n >= 10) tipLater('silver'); } else if (n < 0) AUDIO.sfx('coin'); hud(); }
   function questStart(id) {
     if (S.q[id]) return; S.q[id] = 'active'; AUDIO.sfx('quest');
     const q = STORY.QUESTS[id], first = q.steps && q.steps[0];
@@ -1539,6 +1548,7 @@ const G = (() => {
     det.appendChild(st);
     body.appendChild(grid); body.appendChild(det);
   }
+  const questsOpen = {};
   function renderQuests(body) {
     const wrap = document.createElement('div'); wrap.className = 'qlist';
     const tree = (id, depth) => {
@@ -1552,8 +1562,19 @@ const G = (() => {
     };
     const roots = Object.keys(STORY.QUESTS).filter(id => !STORY.QUESTS[id].parent);
     const sideLast = (a, b) => (STORY.QUESTS[a].side ? 1 : 0) - (STORY.QUESTS[b].side ? 1 : 0);
-    const active = roots.filter(r => S.q[r] === 'active').sort(sideLast), done = roots.filter(r => S.q[r] === 'done').sort(sideLast);
+    const cur = S.chapter || 1, chOf = r => STORY.QUESTS[r].ch || 1;
+    const now = roots.filter(r => chOf(r) >= cur || S.q[r] === 'active');
+    const active = now.filter(r => S.q[r] === 'active').sort(sideLast), done = now.filter(r => S.q[r] === 'done').sort(sideLast);
     [...active, ...done].forEach(r => { const e = tree(r, 0); if (e) wrap.appendChild(e); });
+    // earlier chapters: their finished quests, folded away under one button each (tap to show)
+    for (let n = cur - 1; n >= 1; n--) {
+      const old = roots.filter(r => chOf(r) === n && S.q[r] === 'done' && !now.includes(r)).sort(sideLast); if (!old.length) continue;
+      const open = !!questsOpen[n], b = document.createElement('button'); b.className = 'qold';
+      b.textContent = `${open ? '▾' : '▸'} Chapter ${['One', 'Two', 'Three', 'Four', 'Five'][n - 1]} · ${old.length} finished quests`;
+      b.onclick = () => { questsOpen[n] = !open; renderPanel(); };
+      wrap.appendChild(b);
+      if (open) old.forEach(r => { const e = tree(r, 0); if (e) wrap.appendChild(e); });
+    }
     if (!wrap.children.length) wrap.innerHTML = '<p>No quests yet. Look around — someone will need your help soon.</p>';
     body.appendChild(wrap);
     if (wrap.querySelector('.qhint') && !tipSeen('hint')) setTimeout(() => { if (curTab === 'quest') tip('hint'); }, 350);
@@ -1763,6 +1784,59 @@ const G = (() => {
     });
   }
 
+  // =================================================================== CELLAR PUZZLE (Chapter Two: "The crew heaved the heavy barrels over to the corner")
+  // Heavy barrels roll until something stops them. Choose a barrel, then a direction. All three must end up in the ale corner.
+  function cellarPuzzle() {
+    if (DBG.auto) return Promise.resolve();
+    return new Promise(res => {
+      const MAP = ['..#...', '.....#', '......', '#....A', '....AA'];   // # crates and casks that won't budge · A the ale corner
+      const W = 6, H = 5, START = [[0, 1], [3, 2], [1, 4]];
+      let barrels = START.map(([x, y]) => ({ x, y })), sel = null, moves = 0;
+      const bg = document.createElement('div'); bg.className = 'modal-bg';
+      const box = document.createElement('div'); box.className = 'modal cellar'; bg.appendChild(box);
+      box.innerHTML = `<h3>Into the ale corner</h3><p class="dim">${ctl('{Act:a barrel} to choose it, then heave it with the arrows. A heavy barrel rolls until something stops it.')} Get all three into the corner with the rest of the ale.</p>
+        <div class="cp-wrap"><div class="cp-grid"></div><div class="cp-side"><div class="cp-arrows"><button data-d="up" aria-label="Heave up">▲</button><button data-d="left" aria-label="Heave left">◀</button><button data-d="right" aria-label="Heave right">▶</button><button data-d="down" aria-label="Heave down">▼</button></div>
+        <div class="modal-btns"><button class="cp-hint">Hint</button><button class="cp-reset">Start again</button></div></div></div><p class="cg-msg"></p>`;
+      ui.appendChild(bg);
+      const grid = box.querySelector('.cp-grid'), msg = box.querySelector('.cg-msg');
+      const wall = (x, y) => x < 0 || y < 0 || x >= W || y >= H || MAP[y][x] === '#';
+      const at = (x, y) => barrels.find(b => b.x === x && b.y === y);
+      const home = b => MAP[b.y][b.x] === 'A';
+      function draw() {
+        grid.innerHTML = '';
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const b = at(x, y), c = MAP[y][x];
+          const el = document.createElement(b ? 'button' : 'div');
+          el.className = b ? 'cp-barrel' + (b === sel ? ' sel' : '') + (home(b) ? ' home' : '') : c === '#' ? 'cp-wall' : c === 'A' ? 'cp-corner' : 'cp-floor';
+          if (b) { el.setAttribute('aria-label', 'Barrel'); el.onclick = () => { sel = sel === b ? null : b; AUDIO.sfx('blip', 1.1); draw(); }; }
+          grid.appendChild(el);
+        }
+        box.querySelectorAll('.cp-arrows button').forEach(b => b.disabled = !sel);
+      }
+      function roll(d) {
+        if (!sel) { msg.textContent = 'Choose a barrel first.'; return; }
+        const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[d];
+        let n = 0; while (!wall(sel.x + dx, sel.y + dy) && !at(sel.x + dx, sel.y + dy)) { sel.x += dx; sel.y += dy; n++; }
+        if (!n) { AUDIO.sfx('no'); msg.textContent = "It won't budge that way."; return; }
+        moves++; AUDIO.sfx('land'); setTimeout(() => AUDIO.sfx('land'), 120); msg.textContent = '';
+        draw(); check();
+      }
+      box.querySelectorAll('.cp-arrows button').forEach(b => b.onclick = () => roll(b.dataset.d));
+      const onKey = e => { const d = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key]; if (d && sel) { e.preventDefault(); e.stopPropagation(); roll(d); } };
+      window.addEventListener('keydown', onKey, true);
+      box.querySelector('.cp-reset').onclick = () => { barrels = START.map(([x, y]) => ({ x, y })); sel = null; moves = 0; msg.textContent = ''; draw(); };
+      box.querySelector('.cp-hint').onclick = () => { msg.innerHTML = moves < 3 ? 'Start with the barrel at the <b>bottom</b>: it can roll straight into the corner.' : 'Each barrel needs something to stop it in the right place: the wall, or a barrel already in the corner. Roll the middle one right, then down.'; };
+      function check() {
+        if (!barrels.every(home)) { msg.textContent = barrels.filter(home).length + ' of 3 in the corner.'; return; }
+        msg.innerHTML = '<b>All three, snug in the ale corner!</b>'; AUDIO.sfx('combine'); window.removeEventListener('keydown', onKey, true);
+        const b = document.createElement('button'); b.className = 'primary'; b.textContent = 'Done ▶';
+        b.onclick = () => { bg.remove(); res(); };
+        box.querySelector('.modal-btns').replaceChildren(b); box.querySelector('.cp-arrows').remove();
+      }
+      draw();
+    });
+  }
+
   // =================================================================== PAUSE MENU
   let paused = false;
   async function pauseMenu() {
@@ -1775,7 +1849,13 @@ const G = (() => {
       buttons: [{ label: 'Resume', value: 'resume', primary: true }, { label: 'Options', value: 'opts' }, { label: 'How to Play', value: 'how' }, { label: 'Players & Saves', value: 'slots' }, ...(S.flags.ch1Done ? [{ label: 'Chapter Summary', value: 'sum' }] : []), { label: 'Back to Title', value: 'title' }] });
     paused = false;
     if (v === 'opts') openPanel('opts');
-    if (v === 'sum') { paused = true; await chapterSummary(STORY.summaryHTML(S, 1)); paused = false; }
+    if (v === 'sum') {
+      paused = true;
+      const done = [1, 2, 3, 4, 5].filter(n => S.flags['ch' + n + 'Done']), NAMES = ['One', 'Two', 'Three', 'Four', 'Five'];
+      const n = done.length > 1 ? await modal({ title: 'Chapter Summary', html: '<p class="dim">Which chapter?</p>', escValue: 0, buttons: [...done.map(n => ({ label: 'Chapter ' + NAMES[n - 1], value: n })), { label: 'Back', value: 0 }] }) : done[0];
+      if (n) await chapterSummary(STORY.summaryHTML(S, n), 'Chapter ' + NAMES[n - 1] + ' — Your Story');
+      paused = false;
+    }
     if (v === 'how') { paused = true; await modal({ title: 'How to Play', html: HOW(), escValue: true, buttons: [{ label: 'Back to the game', value: true, primary: true }] }); paused = false; }
     if (v === 'slots') { save(); toTitle(); showSlots(); }
     if (v === 'title') { save(); toTitle(); }
@@ -2230,7 +2310,7 @@ const G = (() => {
       player.x = e.x * T + 8; player.y = e.y * T + 12; checkExits(); await wait(60); await DBG.idle();
     },
     place(tx, ty, dir) { player.x = tx * T + 8; player.y = ty * T + 12; if (dir) player.dir = dir; lastSafe = { x: player.x, y: player.y }; },
-    jump() { tryJump(); }, keys, get input() { return inputMode; }, get drive() { return drive; }, get busy() { return busy; }, get dialog() { return !!dialog; }, combine: (a, b) => run(() => STORY.combine(a, b)),
+    jump() { tryJump(); }, keys, get input() { return inputMode; }, get drive() { return drive; }, get busy() { return busy; }, get dialog() { return !!dialog; }, combine: (a, b) => run(() => STORY.combine(a, b)), useSelf: id => run(() => STORY.useSelf(id)),
     cam: () => ({ x: cam.x, y: cam.y }), get player() { return player; }, get npcs() { return npcs; }, get mode() { return mode; }, walkable, findPath, tileAt,
   };
   // auto-advance dialogue during automated tests
@@ -2246,7 +2326,7 @@ const G = (() => {
   const API = {
     get S() { return S; }, get M() { return M; }, get player() { return player; }, get held() { return held; }, T,
     say, think, narrate, choice, wait, fade, go, toast, give, take, has, addXP, addCoins, questStart, questDone, setHeld, emote,
-    npc, walk: walkNPC, fly: flyNPC, addNPC, removeNPC, refresh, camTo, faceTo, setParty, showCredits, cargoPuzzle: () => cargoPuzzle(), flintGame: () => flintGame(),
+    npc, walk: walkNPC, fly: flyNPC, addNPC, removeNPC, refresh, camTo, faceTo, setParty, showCredits, cargoPuzzle: () => cargoPuzzle(), cellarPuzzle: () => cellarPuzzle(), money, flintGame: () => flintGame(),
     notice, sfx: (n, a) => AUDIO.sfx(n, a), music: n => AUDIO.music(n), hud, shake: (t = 0.4) => { shakeT = t; },
     fx: f => fx.push(f), particles: p => particles.push(p), get followers() { return followers; }, loadMap, save,
     dbg: DBG, flapMini: (n, o) => flapMini(n, o), openPanel, tip, tipLater, chapterSummary,

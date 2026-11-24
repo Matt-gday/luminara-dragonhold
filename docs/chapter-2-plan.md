@@ -1,6 +1,10 @@
 # Chapter Two: The Dark Forest — design plan
 
-**Progress:** Stage 1 (the Dark Forest) built and tested. Next: Stage 2 (Lesterfield), Stage 3 (the Inn), Stage 4 (Market Morning).
+**Progress:** all four stages built and tested (23 Nov 2026), still hidden behind `?preview` until Matt has played it.
+Built as designed, with these small changes: Lorden pays the guild wage in the cellar right after the barrel puzzle (so
+the money for the stables is always there); the bookshop is the narrow wooden shop between the market square and the
+inn; Luminara's comb is in her satchel from the start of the chapter; the jam seller is out of blackberry; Helena
+joins Luminara from the trinket stall to the stables; the Song of Aetheryon's three verses are original lines.
 Preview it with `?preview` on the game's address.
 
 From Lisa's book, chapters 3 (The Dark Forest), 4 (Lesterfield), 5 (The Inn) and 6 (The Book).

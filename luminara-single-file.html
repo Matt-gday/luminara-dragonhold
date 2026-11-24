@@ -128,6 +128,7 @@ html,body{height:100%;background:#0b0810;overflow:hidden;color:var(--ink);
 .q h4{font-size:calc(var(--fs)*1.05)}
 .q h4 .tag{font-size:calc(var(--fs)*.7);background:var(--edge);color:#fff;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle}
 .q h4 .tag.main{background:#b8860b}.q h4 .tag.side{background:#3e7a32}
+.qold{display:block;width:100%;text-align:left;margin:8px 0 4px;padding:4px 10px;font:inherit;border:2px solid var(--edge);border-radius:6px;background:#efe0b8;color:var(--ink);cursor:pointer}
 .q h4 .qhint{float:right;font:inherit;font-size:calc(var(--fs)*.75);padding:0 8px;margin-left:8px;border:2px solid var(--edge);border-radius:6px;background:#f4e6c0;color:var(--ink);cursor:pointer}
 .q h4 .qhint:hover{background:#fff2b0}
 .modal .hstep{opacity:.7;font-size:calc(var(--fs)*.85);margin-bottom:6px}
@@ -183,6 +184,23 @@ html,body{height:100%;background:#0b0810;overflow:hidden;color:var(--ink);
 .cg-area{display:flex;justify-content:center;margin:6px 0}
 .cg-grid{--cs:min(calc(var(--fs)*3.2),64px);display:grid;grid-template-columns:repeat(4,var(--cs));grid-template-rows:repeat(3,var(--cs));gap:3px;padding:8px;background:repeating-linear-gradient(90deg,#8a5a30 0 calc(var(--cs)/2),#7a4e28 calc(var(--cs)/2) var(--cs));border:4px solid #4a2e18;border-radius:6px}
 .cg-cell{border:2px dashed rgba(255,230,180,.35);border-radius:4px;cursor:pointer}
+.modal.cellar{width:min(94%,660px)}
+.cp-grid{--cs:min(calc(var(--fs)*2.6),52px,8vh);display:grid;grid-template-columns:repeat(6,var(--cs));grid-template-rows:repeat(5,var(--cs));gap:2px;padding:6px;margin:0 auto;width:max-content;background:#5a5a62;border:4px solid #3a3a44;border-radius:6px}
+.cp-grid>*{border-radius:4px;border:0;padding:0;min-width:0;min-height:0;font:inherit}
+.cp-floor{background:repeating-linear-gradient(45deg,#7a7a84 0 6px,#72727c 6px 12px)}
+.cp-wall{background:#4a3a2a;box-shadow:inset 0 -6px 0 #3a2a1a}
+.cp-corner{background:repeating-linear-gradient(45deg,#8a7a50 0 6px,#7e6e46 6px 12px);outline:2px dashed #e0c070;outline-offset:-5px}
+.cp-barrel{background:radial-gradient(circle at 40% 35%,#c8925a 0 30%,#8a5a30 31% 62%,#4a4a54 63% 68%,#8a5a30 69%);cursor:pointer;box-shadow:0 3px 0 #3a2414}
+.cp-barrel.sel{outline:3px solid #ffd860;outline-offset:-1px}
+.cp-barrel.home{filter:brightness(1.15)}
+.cp-wrap{display:flex;gap:18px;align-items:center;justify-content:center}
+.cp-arrows{display:grid;grid-template-columns:repeat(3,auto);grid-template-rows:repeat(3,auto);gap:4px}
+.cp-arrows button{font:inherit;font-size:calc(var(--fs)*1.2);min-width:2.2em;min-height:2em;padding:2px 8px;border:2px solid var(--edge);border-radius:6px;background:#f4e6c0;color:var(--ink);cursor:pointer}
+.cp-arrows button:disabled{opacity:.45;cursor:default}
+.cp-arrows [data-d=up]{grid-column:2;grid-row:1}.cp-arrows [data-d=left]{grid-column:1;grid-row:2}.cp-arrows [data-d=right]{grid-column:3;grid-row:2}.cp-arrows [data-d=down]{grid-column:2;grid-row:3}
+.modal.cellar .cg-msg{min-height:1.2em;margin:6px 0 0;text-align:center}
+.cp-side{display:flex;flex-direction:column;align-items:center;gap:10px}
+.cp-side .modal-btns{margin:0;justify-content:center}
 .cg-tray{--cs:min(calc(var(--fs)*3.2),64px);display:flex;align-items:center;gap:8px;min-height:calc(var(--cs) + 12px);padding:6px;background:#c8b088;border:3px dashed #8a6a40;border-radius:8px;flex-wrap:wrap}
 .cg-label{font-size:calc(var(--fs)*.8);opacity:.8}
 .cg-tray .cg-piece{width:calc(var(--cs) * var(--w));height:calc(var(--cs) * var(--h))}
@@ -291,7 +309,7 @@ body.panelopen #touch{display:none}
       <div class="row hearts" id="hHearts"></div>
       <div class="row" id="hLightRow">✦ Light <div class="bar"><i id="hLight"></i></div></div>
       <div class="row" id="hLvlRow">Lv <b id="hLvl">1</b> <div class="bar xp"><i id="hXp"></i></div></div>
-      <div class="row" id="hCoinRow">🪙 <span id="hCoins">0</span> copper</div>
+      <div class="row" id="hCoinRow">🪙 <span id="hCoins">0 copper</span></div>
     </div>
     <div id="objective" style="display:none"></div>
     <div id="compassTag" style="display:none">next goal</div>
@@ -431,6 +449,8 @@ const AUDIO = (() => {
     lute(t) { [0, 4, 7, 12].forEach((s, i) => tone(294 * Math.pow(2, s / 12), t + i * 0.09, 0.6, 'triangle', 0.1)); },
     snap(t) { [0, 4, 7].forEach((s, i) => tone(294 * Math.pow(2, s / 12), t + i * 0.09, 0.25, 'triangle', 0.1)); tone(1400, t + 0.3, 0.4, 'sawtooth', 0.07, sfxBus, { slide: 260 }); noise(t + 0.3, 0.05, 0.25, 3200, 'highpass'); },
     munch(t) { for (let i = 0; i < 3; i++) noise(t + i * 0.13, 0.08, 0.15, 800, 'lowpass'); },
+    creak(t) { tone(180, t, 0.35, 'sawtooth', 0.04, sfxBus, { slide: 140, vib: 9 }); tone(240, t + 0.3, 0.3, 'sawtooth', 0.03, sfxBus, { slide: 200, vib: 11 }); },
+    caw(t) { noise(t, 0.16, 0.22, 1300, 'bandpass', sfxBus, 400); noise(t + 0.24, 0.2, 0.2, 1100, 'bandpass', sfxBus, 400); },
     swish(t) { noise(t, 0.25, 0.12, 2000, 'bandpass', sfxBus, 500); },
   };
   function sfx(name, arg) { if (!ctx || muted) return; const f = SFX[name]; if (f) f(ctx.currentTime + 0.005, arg); }
@@ -711,8 +731,9 @@ const GFX = (() => {
       }
     }
     if (L.apron && dir !== 'up') {
-      if (!side) { RB(6, 17, 8, 10, '#f4f0e6'); RB(6, 17, 8, 1, '#d8d2c4'); RB(13, 18, 1, 9, '#d8d2c4'); RB(8, 22, 4, 2, '#e4ded2'); }
-      else RB(5, 17, 3, 10, '#f4f0e6');
+      const ac = L.apronCol || '#f4f0e6', acS = L.apronCol ? dk(ac, 0.25) : '#d8d2c4', acL = L.apronCol ? lt(ac, 0.15) : '#e4ded2';
+      if (!side) { RB(6, 17, 8, 10, ac); RB(6, 17, 8, 1, acS); RB(13, 18, 1, 9, acS); RB(8, 22, 4, 2, acL); }
+      else RB(5, 17, 3, 10, ac);
     }
 
     // ---------------------------------------------------------------- head
@@ -790,6 +811,16 @@ const GFX = (() => {
       if (dir === 'down') { RB(16, 20, 2, 1, sk); lantern(15 + swing, 21); }
       else if (dir === 'left') { RB(3, 19, 2, 1, sk); lantern(0, 20 + (swing ? 1 : 0)); }
       else lantern(15 - swing, 19);
+    }
+    if (it === 'pitchfork') {   // Gus the stablemaster
+      const x = dir === 'left' ? 1 : 17;
+      RB(x, 4, 1, 26, '#8a6a3a'); RB(x - 2, 4, 5, 1, '#9a9aa4'); for (const dx of [-2, 0, 2]) RB(x + dx, 0, 1, 4, '#b8b8c4');
+    }
+    if (it === 'flute' && dir !== 'up') { if (dir === 'down') { RB(10, 12, 8, 1, '#c8a060'); PB(12, 12, '#5a3a1e'); PB(15, 12, '#5a3a1e'); } else RB(-2, 12, 7, 1, '#c8a060'); }
+    if (it === 'drum' && dir !== 'up') { const cx = dir === 'down' ? 9.5 : 4; E(cx, 21, 4.5, 3, '#b8302a'); E(cx, 19.5, 4.5, 1.6, '#f0e6d0'); RB(cx - 4, 21, 1, 2, '#e0b04a'); RB(cx + 3, 21, 1, 2, '#e0b04a'); }
+    if (L.crow) {   // Madame Beatrice's black crow, perched on her shoulder
+      const cx = dir === 'left' ? 12 : dir === 'up' ? 3 : 2;
+      E(cx + 2, 9, 3, 2.4, '#1a1620'); E(cx + 1, 7, 1.8, 1.8, '#1a1620'); PB(cx, 6, '#f0c040'); RB(cx - 1, 7, 1, 1, '#d8a020'); RB(cx + 3, 10, 3, 1, '#2a2632');
     }
     if (it === 'lute' && dir !== 'up') {
       if (dir === 'down') { for (let i = 0; i < 6; i++) RB(12 + Math.floor(i / 2), 18 - i, 1, 1, '#6a4024'); RB(14, 12, 2, 2, '#4a2e1a'); E(9, 20, 4, 3, '#b8783a'); E(8, 19, 2, 1.5, '#d8985a'); E(9, 20, 1.2, 1.2, '#3a2010'); }
@@ -1394,6 +1425,10 @@ const GFX = (() => {
     cook: p => { p.e(6, 4, 5, 3.5, '#ffffff'); p.r(3, 6, 7, 4, '#ffffff'); p.r(3, 9, 7, 1, '#c8c8d0'); },
     scales: p => { p.r(5, 1, 2, 10, '#c09040'); p.r(1, 3, 10, 1, '#c09040'); p.e(2, 7, 2, 1.5, '#e0b04a'); p.e(10, 7, 2, 1.5, '#e0b04a'); p.r(3, 11, 6, 1, '#c09040'); },
     coach: p => { p.r(2, 3, 9, 5, '#4a2e1a'); p.r(3, 4, 3, 2, '#9ad0f0'); p.e(3, 9, 1.8, 1.8, '#1c1424'); p.e(9, 9, 1.8, 1.8, '#1c1424'); },
+    inn: p => { p.r(1, 6, 10, 4, '#8a5a30'); p.r(1, 4, 3, 3, '#f4f0e6'); p.r(4, 5, 7, 2, '#3a5aa8'); p.r(1, 10, 1, 2, '#5a3a1e'); p.r(10, 10, 1, 2, '#5a3a1e'); },
+    stables: p => { p.poly([[2, 2], [5, 2], [5, 9], [7, 11], [5, 11], [2, 8]], '#8a8a94'); p.poly([[10, 2], [7, 2], [7, 9], [5, 11], [7, 11], [10, 8]], '#8a8a94'); p.p(3, 4, '#2a2a30'); p.p(9, 4, '#2a2a30'); p.p(3, 7, '#2a2a30'); p.p(9, 7, '#2a2a30'); },
+    books: p => { p.r(1, 3, 3, 9, '#8a2a2a'); p.r(4, 2, 3, 10, '#2a5a8a'); p.r(7, 4, 4, 8, '#2a6a3a'); p.r(1, 5, 3, 1, '#e0b04a'); p.r(4, 4, 3, 1, '#e0b04a'); p.r(7, 6, 4, 1, '#e0b04a'); },
+    sword: p => { p.r(5, 0, 2, 8, '#d8dce4'); p.r(5, 0, 1, 8, '#ffffff'); p.r(2, 8, 8, 1, '#c09040'); p.r(5, 9, 2, 3, '#6a4426'); p.r(5, 12, 2, 1, '#c09040'); },
     manor: p => { p.poly([[1, 1], [11, 1], [11, 7], [6, 12], [1, 7]], '#2a2a40'); p.r(5, 3, 2, 6, '#e0b04a'); p.r(3, 5, 6, 1, '#e0b04a'); },
   };
   function signIcon(kind) { return mk(14, 16, p => { p.r(0, 0, 14, 16, '#e8d8b0'); p.r(0, 0, 14, 1, '#6a4426'); const q = new Pix(12, 13); ICON_SIGN[kind](q); p.g.drawImage(q.c, 1, 2); }); }
@@ -1553,6 +1588,34 @@ const GFX = (() => {
   icon('lanternLit', p => { p.r(6, 1, 4, 2, '#8a6a2a'); p.r(4, 3, 8, 11, '#b8862a'); p.r(5, 4, 6, 9, '#ffe9a0'); p.r(6, 6, 4, 5, '#fff8e0'); p.r(7, 8, 2, 3, '#ffb040'); p.r(4, 13, 8, 2, '#8a6a2a'); });
   icon('stew', p => { p.e(8, 10, 7, 4.5, '#7a4a26'); p.e(8, 8, 5.5, 2.2, '#b8642a'); p.p(6, 8, '#e8a040'); p.p(10, 8, '#6a8a3a'); p.r(6, 2, 1, 3, '#ffffff88'); p.r(10, 3, 1, 3, '#ffffff88'); });
 
+  // ---- Chapter Two: Lesterfield furniture and stalls
+  SPR.stallTrinket = stall('#e8e0d0', '#2a8a8a', p => { for (let i = 0; i < 6; i++) { p.e(7 + i * 6.5, 20, 2, 2, ['#5ad0f0', '#f0d040', '#b080f0', '#60e090', '#f07070', '#80c0ff'][i]); p.p(6 + i * 6.5, 19, '#ffffff'); } for (let i = 0; i < 5; i++) { p.ln(9 + i * 7, 15, 11 + i * 7, 18, '#d8dce4'); p.p(11 + i * 7, 18, '#e0b04a'); } });
+  SPR.stallJam = stall('#f4e8c0', '#8a2a5a', p => { for (let i = 0; i < 7; i++) { const c = i % 3 === 0 ? '#6a2a5a' : i % 3 === 1 ? '#a02a3a' : '#c87a2a'; p.r(5 + i * 6, 17, 4, 5, c); p.r(5 + i * 6, 16, 4, 2, '#e8c860'); p.p(6 + i * 6, 18, '#ffffff'); } });
+  SPR.stallFortune = stall('#3a2a5a', '#6a4a8a', p => { p.r(4, 18, 42, 5, '#2a1e3a'); for (let i = 0; i < 3; i++) { p.r(14 + i * 8, 17, 6, 8, '#f4ecd8'); p.r(15 + i * 8, 18, 4, 6, ['#b02a2a', '#2a5aa8', '#e0b04a'][i]); } p.r(39, 14, 2, 6, '#f0e8d0'); p.p(39, 13, '#ffd040'); });
+  SPR.stairsUp = mk(32, 34, p => { p.r(0, 0, 32, 34, '#3a2414'); for (let i = 0; i < 6; i++) { const y = 30 - i * 5, w = 32 - i * 3; p.r((32 - w) / 2, y, w, 4, i % 2 ? '#8a5a30' : '#9a6838'); p.r((32 - w) / 2, y, w, 1, '#b8844a'); } p.r(0, 0, 3, 34, '#5a3a1e'); p.r(29, 0, 3, 34, '#5a3a1e'); }, false);
+  SPR.stairsDown = mk(32, 22, p => { p.r(0, 0, 32, 22, '#1a1210'); for (let i = 0; i < 4; i++) { const y = 2 + i * 5; p.r(3, y, 26, 3, dk('#8a6a50', i * 0.15)); p.r(3, y, 26, 1, dk('#a88a6a', i * 0.15)); } p.r(0, 0, 32, 2, '#6a4426'); p.r(0, 0, 2, 22, '#6a4426'); p.r(30, 0, 2, 22, '#6a4426'); });
+  SPR.wineRack = mk(64, 34, p => { p.r(0, 0, 64, 34, '#5a3a1e'); for (let y = 0; y < 4; y++) for (let x = 0; x < 9; x++) { const cx = 4 + x * 7, cy = 5 + y * 8; p.e(cx, cy, 3, 3, '#2a1a10'); p.e(cx, cy, 2, 2, (x + y) % 3 ? '#4a1a2a' : '#2a4a2a'); p.p(cx - 1, cy - 1, '#c8a0a0'); } for (let x = 0; x < 64; x += 7) p.r(x, 0, 1, 34, '#6a4426'); });
+  SPR.bookshelf = mk(32, 36, p => { p.r(0, 0, 32, 36, '#6a4426'); p.r(0, 0, 32, 2, '#8a5a30'); for (let row = 0; row < 3; row++) { const y = 3 + row * 11; p.r(2, y, 28, 9, '#2a1a10'); let x = 3; const r = RNG(row * 7 + 3); while (x < 29) { const w = 2 + Math.floor(r() * 2), h = 6 + Math.floor(r() * 3); p.r(x, y + 9 - h, Math.min(w, 29 - x), h, ['#8a2a2a', '#2a5a8a', '#2a6a3a', '#7a5a2a', '#5a2a6a', '#a87a24'][Math.floor(r() * 6)]); p.r(x, y + 10 - h, Math.min(w, 29 - x), 1, '#e0b04a'); x += w + (r() < 0.2 ? 1 : 0); } p.r(1, y + 9, 30, 2, '#8a5a30'); } });
+  SPR.bookPile = mk(16, 16, p => { const cols = ['#8a2a2a', '#2a5a8a', '#2a6a3a', '#7a5a2a', '#5a2a6a']; for (let i = 0; i < 5; i++) { const w = 12 - (i % 2) * 2, x = 2 + (i % 2); p.r(x, 13 - i * 3, w, 3, cols[i]); p.r(x, 13 - i * 3, w, 1, '#f4ecd8'); } });
+  SPR.anvilSword = mk(30, 16, p => { p.r(7, 6, 12, 4, '#4a4a54'); p.r(4, 6, 4, 2, '#4a4a54'); p.r(10, 10, 6, 3, '#3a3a44'); p.r(8, 13, 10, 3, '#3a3a44'); p.r(8, 6, 10, 1, '#8a8a94'); p.r(2, 3, 22, 2, '#d8dce4'); p.r(2, 3, 22, 1, '#ffffff'); p.r(24, 1, 1, 6, '#c09040'); p.r(25, 3, 4, 2, '#6a4426'); });
+  SPR.doorIn = mk(18, 30, p => { p.r(1, 0, 16, 30, '#4a2e1a'); p.r(3, 2, 12, 28, '#8a5a30'); for (let x = 6; x < 15; x += 3) p.r(x, 2, 1, 28, '#6a4426'); p.r(12, 16, 2, 2, '#e0b04a'); }, false);
+  SPR.pipe = mk(10, 6, p => { p.r(1, 3, 5, 2, '#5a3a1e'); p.r(5, 1, 3, 4, '#5a3a1e'); p.r(6, 1, 1, 1, '#e86a30'); });
+  SPR.papers = mk(16, 8, p => { p.r(1, 2, 10, 5, '#e8dcc0'); p.r(4, 1, 10, 5, '#f4ecd8'); for (let y = 2; y < 6; y++) p.r(6, y, 6, 1, y % 2 ? '#8a7a6a' : '#f4ecd8'); });
+  SPR.quill = mk(12, 12, p => { p.r(1, 7, 4, 4, '#2a2a3a'); p.r(1, 7, 4, 1, '#5a5a6a'); p.ln(3, 7, 10, 0, '#f4f0e6'); p.ln(4, 7, 11, 1, '#d8d2c4'); });
+  SPR.aethBook = mk(14, 9, p => { p.r(1, 1, 12, 7, '#4a2a1a'); p.r(2, 2, 10, 5, '#6a3a22'); p.r(6, 3, 2, 3, '#e0b04a'); p.r(5, 4, 4, 1, '#e0b04a'); });
+  SPR.lockedBook = mk(12, 10, p => { p.r(1, 1, 10, 8, '#6a3a1e'); p.e(6, 5, 3, 3, '#3a8a3a'); p.e(6, 5, 2, 2, '#6a3a1e'); p.r(6, 2, 1, 6, '#e0b04a'); p.r(4, 4, 5, 1, '#e0b04a'); p.p(6, 4, '#9ad8f0'); p.r(10, 4, 2, 3, '#c09040'); });
+
+  icon('squareKey', p => { p.r(1, 2, 7, 7, '#c09040'); p.r(2, 1, 5, 9, '#c09040'); p.r(8, 5, 6, 2, '#c09040'); p.r(11, 7, 1, 3, '#c09040'); p.r(13, 7, 1, 2, '#c09040'); p.r(2, 2, 2, 1, '#ffe8a0'); p.r(8, 5, 6, 1, '#e8c070'); });
+  ICONS.squareKey.getContext('2d').clearRect(3, 4, 3, 3);
+  icon('leafKey', p => { p.poly([[1, 5], [4, 1], [8, 4], [5, 9]], '#c09040'); p.r(6, 6, 8, 2, '#c09040'); p.r(10, 8, 1, 3, '#c09040'); p.r(12, 8, 2, 2, '#c09040'); p.p(4, 4, '#7ad0f0'); p.p(3, 3, '#ffe8a0'); p.r(6, 6, 8, 1, '#e8c070'); });
+  icon('paper', p => { p.r(3, 2, 10, 12, '#f8f4ea'); p.r(3, 2, 10, 1, '#e0d8c4'); p.r(12, 3, 1, 11, '#e0d8c4'); });
+  icon('kaloraMap', p => { p.poly([[2, 3], [13, 2], [14, 13], [3, 14], [2, 9]], '#d8c088'); p.poly([[3, 4], [12, 3], [13, 12], [4, 13]], '#e8d4a0'); p.ln(4, 11, 7, 8, '#6a4a2a'); p.ln(7, 8, 10, 9, '#6a4a2a'); p.ln(10, 9, 11, 5, '#6a4a2a'); p.p(11, 4, '#b02020'); p.p(12, 4, '#b02020'); p.ln(6, 12, 11, 12, '#4a2a5a'); });
+  icon('mapCopy', p => { p.r(2, 2, 12, 12, '#f8f4ea'); p.r(2, 2, 12, 1, '#e0d8c4'); for (let i = 0; i < 4; i++) p.p(4 + i, 11 - i, '#2a2a3a'); p.ln(8, 7, 11, 8, '#2a2a3a'); p.ln(11, 8, 11, 4, '#2a2a3a'); p.p(11, 3, '#2a2a3a'); p.p(12, 3, '#2a2a3a'); });
+  icon('agateBook', p => { p.r(2, 2, 12, 12, '#6a3a1e'); p.r(2, 2, 12, 1, '#8a5a30'); p.r(3, 3, 1, 11, '#4a2414'); p.e(8.5, 8, 4.5, 4.5, '#3a8a3a'); p.e(8.5, 8, 3, 3, '#6a3a1e'); p.r(8, 4, 1, 8, '#e0b04a'); p.r(5, 7, 7, 1, '#e0b04a'); p.e(8.5, 7.5, 1.5, 1.5, '#9ad8f0'); });
+  icon('plumJam', p => { p.r(4, 5, 8, 9, '#5a1a4a'); p.r(5, 6, 6, 7, '#7a2a6a'); p.r(6, 7, 2, 4, '#a85a98'); p.r(3, 3, 10, 3, '#e8c860'); p.r(3, 3, 10, 1, '#fff0a0'); p.r(5, 9, 6, 3, '#f4ecd8'); p.r(6, 10, 4, 1, '#7a2a6a'); });
+  icon('comb', p => { p.r(2, 5, 12, 3, '#a87440'); p.r(2, 5, 12, 1, '#c8925a'); for (let x = 2; x < 14; x += 2) p.r(x, 8, 1, 4, '#a87440'); });
+  icon('silver', p => { p.e(8, 8, 6, 6, '#8a8a94'); p.e(8, 8, 4.5, 4.5, '#d8dce4'); p.e(7, 7, 2, 2, '#ffffff'); p.r(7, 5, 2, 6, '#a8acb8'); });
+
   // =================================================================== BUILD ALL
   const CHAR = {};
   function buildCharacters() {
@@ -1560,6 +1623,9 @@ const GFX = (() => {
     CHAR.luminara = L({ outfit: 'cloak', top: P.cloak, trim: '#e0b04a', under: ['#3a2c2c', '#2a1e1e'], hair: P.hBrown, hairStyle: 'braid', item: 'lantern', eye: '#8a6a2a', tie: '#8a5a30' });
     CHAR.luminaraCloak = L({ outfit: 'cloak', top: P.cloak, trim: '#e0b04a', under: ['#3a2c2c', '#2a1e1e'], hair: P.hBrown, hairStyle: 'braid', eye: '#5a3a1e', tie: '#8a5a30' });
     CHAR.luminaraNoCloak = L({ outfit: 'tunic', top: ['#5a4a6a', '#3e3250', '#7a6a8a'], legs: ['#4a3a2a', '#3a2c20'], hair: P.hBrown, hairStyle: 'braid', eye: '#5a3a1e', tie: '#8a5a30', belt: '#6a4426' });
+    // Chapter Two: first thing in the morning (hair knotted and tangled), and the brisk market air (hood up)
+    CHAR.luminaraTangled = L({ outfit: 'cloak', top: P.cloak, trim: '#e0b04a', under: ['#3a2c2c', '#2a1e1e'], hair: P.hBrown, hairStyle: 'long', eye: '#5a3a1e' });
+    CHAR.luminaraHood = L({ outfit: 'cloak', top: P.cloak, trim: '#e0b04a', under: ['#3a2c2c', '#2a1e1e'], hair: P.hBrown, hairStyle: 'braid', item: 'lantern', eye: '#8a6a2a', tie: '#8a5a30', hat: 'hood', hatCol: P.cloak });
     CHAR.friend = L({ outfit: 'dress', top: ['#2c4a8a', '#1e3466', '#4a6ab0'], hair: P.hBlonde, hairStyle: 'wavy', flower: '#3a6ae0', eye: '#3a7ad8', pendant: '#3a6ae0' });
     CHAR.fredrick = L({ outfit: 'tunic', top: ['#3a7a4a', '#285a34', '#5a9a6a'], legs: ['#7a3a3a', '#5a2a2a'], hair: P.hRed, hairStyle: 'short', hat: 'bard', hatCol: ['#2a5a8a', '#1a3a5a', '#4a7aaa'], item: 'lute', beard: null, moustache: '#86391c' });
     CHAR.marigold = L({ outfit: 'dress', top: ['#c8603a', '#9a4426', '#e08a5a'], hair: P.hRed, hairStyle: 'bun', apron: true, skin: P.skinTan });
@@ -1583,6 +1649,25 @@ const GFX = (() => {
     CHAR.winston = L({ outfit: 'tunic', top: ['#e8e0d0', '#c0b8a8', '#ffffff'], legs: ['#4a3a2a', '#30261a'], hair: P.hDark, hairStyle: 'bald', beard: '#4a2e1e', apron: true, skin: P.skinDeep });
     CHAR.tilda = L({ outfit: 'dress', top: ['#7a4aa0', '#5a3478', '#9a6ac0'], hair: P.hBlack, hairStyle: 'bun', eye: '#5a3a1e' });
     CHAR.innkeeper = L({ outfit: 'dress', top: ['#7a3a2a', '#5a2a1e', '#9a5a4a'], hair: P.hBrown, hairStyle: 'bun', apron: true, skin: P.skinTan });
+
+    // ---- Chapter Two: Lesterfield
+    CHAR.lorden = L({ outfit: 'tunic', top: ['#7a3a3a', '#5a2a2a', '#9a5a5a'], legs: ['#4a3a2a', '#30261a'], hair: P.hBlack, hairStyle: 'short', moustache: '#221818', apron: true, skin: P.skinTan });
+    CHAR.maid = L({ outfit: 'dress', top: ['#5a7a9a', '#3e5a7a', '#7a9aba'], hair: P.hBrown, hairStyle: 'bun', apron: true });
+    CHAR.jorren = L({ outfit: 'tunic', top: ['#4a5a4a', '#344234', '#6a7a6a'], legs: ['#3a3a44', '#2a2a32'], hair: P.hDark, hairStyle: 'short', beard: '#5a4a40', collar: '#d8d0c0', eye: '#3a4a6a' });
+    CHAR.gus = L({ outfit: 'tunic', top: ['#ece6da', '#c8c0b0', '#fbf8f0'], legs: ['#5a4a3a', '#3e3226'], hair: P.hBrown, hairStyle: 'short', beard: '#55301a', apron: true, apronCol: '#6a4426', belt: '#3a2414', item: 'pitchfork', skin: P.skinTan });
+    CHAR.helena = L({ outfit: 'dress', top: ['#3a8a6a', '#2a6a4e', '#5aaa8a'], hair: P.hDark, hairStyle: 'long', eye: '#5a3a1e', pendant: '#e0b04a' });
+    CHAR.beatrice = L({ outfit: 'robe', top: ['#4a2a5a', '#341e42', '#6a4a7a'], trim: '#c8ccd8', hair: P.hGrey, hairStyle: 'bun', pendant: '#d8dce4', crow: true, skin: P.skinTan });
+    CHAR.bookkeeper = L({ outfit: 'robe', top: ['#6a5a3a', '#4a3e28', '#8a7a5a'], trim: '#a87a24', hair: P.hGrey, hairStyle: 'short', moustache: '#8e8a86', hat: 'beret', hatCol: ['#3a2a4a', '#2a1e36', '#5a4a6a'] });
+    CHAR.smith = L({ outfit: 'tunic', top: ['#5a5a6a', '#404050', '#7a7a8a'], legs: ['#3a3a44', '#2a2a32'], hair: P.hDark, hairStyle: 'bald', beard: '#30180e', apron: true, apronCol: '#5a3a22', skin: P.skinDeep });
+    CHAR.musicA = L({ outfit: 'tunic', top: ['#c8a030', '#9a7a20', '#e8c050'], legs: ['#5a3a6a', '#3e2a4a'], hair: P.hBlonde, hairStyle: 'short', hat: 'bard', hatCol: ['#8a2a3a', '#5a1a26', '#aa4a5a'], item: 'lute' });
+    CHAR.musicB = L({ outfit: 'tunic', top: ['#3a8a8a', '#2a6a6a', '#5aaaaa'], legs: ['#4a3a2a', '#30261a'], hair: P.hBlack, hairStyle: 'short', item: 'drum', skin: P.skinDeep });
+    CHAR.musicC = L({ outfit: 'dress', top: ['#b84a4a', '#8a3434', '#d86a6a'], hair: P.hRed, hairStyle: 'braid', tie: '#e0b04a', item: 'flute' });
+    CHAR.jamSeller = L({ outfit: 'dress', top: ['#8a3a6a', '#6a2a50', '#aa5a8a'], hair: P.hBlonde, hairStyle: 'bun', apron: true });
+    CHAR.trinketSeller = L({ outfit: 'robe', top: ['#2a6a7a', '#1e4e5a', '#4a8a9a'], trim: '#e0b04a', hair: P.hBlack, hairStyle: 'short', hat: 'cap', hatCol: ['#e0b04a', '#a87a24', '#fff0a0'], skin: P.skinDeep });
+    CHAR.townA = L({ outfit: 'tunic', top: ['#8a6a4a', '#6a4e34', '#aa8a6a'], legs: ['#3a4a3a', '#2a362a'], hair: P.hRed, hairStyle: 'short', hat: 'cap', hatCol: ['#3a5a3a', '#2a422a', '#5a7a5a'] });
+    CHAR.townB = L({ outfit: 'dress', top: ['#4a5a9a', '#34427a', '#6a7aba'], hair: P.hBrown, hairStyle: 'bun', skin: P.skinTan });
+    CHAR.kid3 = L({ outfit: 'tunic', top: ['#e07a2a', '#b85a1a', '#f09a4a'], legs: ['#4a4a6a', '#36364e'], hair: P.hDark, hairStyle: 'short', skin: P.skinTan });
+    CHAR.kid4 = L({ outfit: 'dress', top: ['#e8c040', '#c09a20', '#f8e070'], hair: P.hBlonde, hairStyle: 'braid', tie: '#c84a3a' });
 
     // great dragons for the skies over Dragonhold
     CHAR.wyrmRed = dragon(['#b8302a', '#7a1a18', '#e86a4a', '#f0c080'], 2.2, { eye: '#ffd040' });
@@ -2047,8 +2132,234 @@ const MAPS = (() => {
     m.zone(0, 19, 30, 2, 'mistEdge', s => !s.flags.trailFound);
     m.zone(0, 27, 30, 2, 'awoo', s => s.flags.trailFound && !s.flags.deerSeen);
     m.zone(0, 35, 30, 2, 'sunShower', s => s.flags.deerSeen && !s.flags.sunShower);
-    m.exit(14, 43, 4, 1, null, null, { gate: 'toLesterfield' });
-    m.spawn('north', 14, 2, 'down');
+    m.exit(14, 43, 4, 1, 'lesterfield', 'arrive', { gate: 'toLesterfield' });
+    m.spawn('north', 14, 2, 'down'); m.spawn('south', 15, 41, 'up');
+    return m;
+  };
+
+  // =============================================================== CHAPTER TWO: LESTERFIELD
+  // Time of day matters here: afternoon on arrival, evening once the horses are at the stables, the next morning for the
+  // market. People and stalls appear with `if:` on the story flags.
+  const afternoon = s => !s.flags.gusPaid, evening = s => s.flags.gusPaid && !s.flags.morning, morning = s => !!s.flags.morning;
+  build.lesterfield = () => {
+    const m = B('lesterfield', 48, 36, 'grass', 301);
+    m.name = 'Lesterfield'; m.music = 'town'; m.particles = 'leaves';
+    for (let y = 0; y < 36; y++) for (let x = 0; x < 48; x++) if (GFX.hash(x, y, 31) < 0.14) m.set(x, y, 'leafy');
+    // streets of smooth, light-grey cobblestone
+    m.path([[22, 0], [22, 5]], 'path', 2);
+    m.fill(22, 5, 2, 24, 'cobble');                      // the main street
+    m.fill(24, 9, 12, 5, 'cobble');                      // in front of the tavern
+    m.fill(14, 15, 18, 9, 'cobble');                     // the market square
+    m.fill(32, 19, 16, 2, 'cobble');                     // east street: the bookshop, the inn and the stables
+    m.fill(3, 19, 11, 2, 'cobble'); m.fill(0, 19, 3, 2, 'path');   // west road
+    m.fill(38, 17, 4, 2, 'cobble');                      // inn steps
+    m.fill(38, 21, 2, 4, 'path'); m.fill(38, 25, 10, 8, 'path');   // the stable yard
+    // ---- buildings (overhanging, close together)
+    m.house('lsmithy', 14, 5, { w: 6, roofH: 2, wallH: 2, wall: 'stone', door: 3, windows: [0, 5], chimney: 1, roof: 'slate', sign: 'sword', signAt: 2, name: 'Weaponsmith', look: 'The weaponsmith. Blades and armour hang in the window.', act: 'smithyDoor' });
+    m.house('ltav', 25, 5, { w: 8, roofH: 2, wallH: 2, door: 2, windows: [0, 1, 4, 6, 7], chimney: 6, sign: 'tavern', signAt: 4, roof: 'red', flowers: true, name: 'Lesterfield Tavern', look: 'The Lesterfield Tavern. Loud conversation and the smell of fresh bread drift out.', enter: ['ltavern', 'door'] });
+    m.house('lh1', 35, 4, { w: 6, roofH: 2, wallH: 2, wall: 'wood', door: 2, windows: [0, 4, 5], chimney: 4, name: 'A house', look: 'A tall, narrow house leaning over the street.' });
+    m.house('lh2', 6, 9, { w: 6, roofH: 2, wallH: 2, door: 3, windows: [0, 1, 5], chimney: 1, roof: 'slate', name: 'A house', look: 'Window boxes full of late marigolds.' });
+    m.house('lh3', 7, 22, { w: 6, roofH: 2, wallH: 2, wall: 'wood', door: 2, windows: [0, 4, 5], chimney: 4, roof: 'red', name: 'A house', look: 'Somebody is baking. It smells of cinnamon.' });
+    m.house('lh4', 15, 26, { w: 5, roofH: 2, wallH: 2, door: 2, windows: [0, 4], chimney: 3, name: 'A house', look: 'A cat sleeps on the windowsill.' });
+    m.house('lh5', 25, 26, { w: 6, roofH: 2, wallH: 2, wall: 'stone', door: 3, windows: [0, 1, 5], roof: 'slate', name: 'A house', look: 'Grey stone, and a brass knocker shaped like a fish.' });
+    m.house('lh6', 31, 23, { w: 5, roofH: 2, wallH: 2, door: 2, windows: [0, 4], chimney: 1, roof: 'red', name: 'A house', look: 'Lace curtains, neatly drawn.' });
+    // the Enchanted Library: a narrow old shop between the market square and the inn, easy to walk straight past
+    m.house('llib', 32, 15, { w: 4, roofH: 2, wallH: 2, wall: 'wood', door: 1, windows: [2, 3], roof: 'slate', name: 'A dusty shop', look: 'A dusty shop window, piled high with old books.', act: 'libDoor' });
+    m.spr(GFX.signIcon('books'), 35, 17, { solid: false, dx: 2, dy: -6, id: 'libSign', name: 'The Enchanted Library', act: 'libDoor', if: s => s.flags.libNoticed });
+    m.house('linnH', 37, 13, { w: 8, roofH: 2, wallH: 2, door: 3, windows: [0, 1, 5, 6, 7], chimney: 6, sign: 'inn', signAt: 5, flowers: true, name: 'Lesterfield Inn', look: 'The Lesterfield Inn, warm and welcoming.', enter: ['linn', 'door'] });
+    m.house('lstab', 40, 21, { w: 7, roofH: 2, wallH: 2, wall: 'wood', door: 2, doorW: 2, windows: [0, 6], roof: 'thatch', sign: 'stables', signAt: 5, name: 'Lesterfield Inn Stables', look: 'The Lesterfield Inn Stables. It smells of hay and horses.', act: 'stableDoor' });
+    // ---- the weaponsmith at his anvil, straightening a long broadsword
+    m.spr(S.anvilSword, 18, 10, { fw: 2, id: 'anvilL', name: 'Anvil', look: 'A long broadsword, being straightened on the anvil.' });
+    // ---- the caravan, parked outside the tavern on arrival (horses still hitched)
+    const parked = (horse, gx, gy, o) => { const r = GFX.rig(horse, null, 'down'), tx = Math.round(gx / T) - 1;
+      return m.spr(r.c, tx, gy / T - 2, Object.assign({ fw: 2, fh: 2, dx: gx - r.ax - tx * T, dy: r.c.height - r.ay }, o)); };
+    const atTavern = s => s.flags.lArrived && !s.flags.gusPaid;
+    parked('horse', 27 * T, 12 * T, { id: 'lwagonMineC', name: 'Your Wagon', act: 'myWagonL', if: s => atTavern(s) && s.flags.shod });
+    parked('horseCream', 27 * T, 12 * T, { id: 'lwagonMineB', name: 'Your Wagon', act: 'myWagonL', if: s => atTavern(s) && !s.flags.shod });
+    parked('horseDark', 30 * T, 12 * T, { id: 'lwagonAld', name: "Aldric's Wagon", act: 'otherWagonL', if: atTavern });
+    parked('horseGrey', 33 * T, 12 * T, { id: 'lwagonRon', name: "Ronald's Wagon", act: 'otherWagonL', if: atTavern });
+    // ---- the stable yard: hay, a trough, and (once Gus has them) the wagons and horses
+    for (let x = 38; x <= 47; x++) if (x > 39) m.spr(S.fenceH, x, 33, { dy: 0 });
+    for (let y = 25; y < 33; y++) m.spr(S.fenceV, 47, y, { dy: 0 });
+    m.spr(S.hay, 45, 25, { dy: 0 }); m.spr(S.hay, 46, 26, { dy: 0 }); m.spr(S.trough, 38, 29, { fw: 2, id: 'troughL', name: 'Water Trough', look: 'Cool, clear water for the horses.' });
+    for (const [x, id] of [[39, 'ywagon1'], [42, 'ywagon2'], [45, 'ywagon3']]) m.spr(S.wagon, x, 31, { fw: 3, id, name: 'Wagon', look: 'One of the guild wagons, waiting in the stable yard.', if: s => s.flags.gusPaid && !s.flags.ch2Done });
+    m.npc({ id: 'yhorse1', char: 'horse', x: 41, y: 27, dir: 'left', name: 'Clover', act: 'yardHorse', horse: true, fw: 2, voice: 0.5, if: s => s.flags.gusPaid && s.flags.shod });
+    m.npc({ id: 'yhorse1b', char: 'horseCream', x: 41, y: 27, dir: 'left', name: 'Biscuit', act: 'yardHorse', horse: true, fw: 2, voice: 0.5, if: s => s.flags.gusPaid && !s.flags.shod });
+    m.npc({ id: 'yhorse2', char: 'horseDark', x: 44, y: 28, dir: 'right', name: 'Juniper', act: 'yardHorse', horse: true, fw: 2, voice: 0.5, if: s => s.flags.gusPaid });
+    m.npc({ id: 'yhorse3', char: 'horseGrey', x: 45, y: 30, dir: 'left', name: 'Bramble', act: 'yardHorse', horse: true, fw: 2, voice: 0.5, if: s => s.flags.gusPaid });
+    // ---- the market square: stalls and musicians come out in the morning
+    m.spr(S.stallTrinket, 15, 16, { fw: 3, id: 'stallTrinket', name: 'Trinket Stall', act: 'trinketStall', dx: -1, if: morning });
+    m.spr(S.stallJam, 20, 16, { fw: 3, id: 'stallJam', name: 'Jams & Conserves', act: 'jamStall', dx: -1, if: morning });
+    m.spr(S.stallFortune, 27, 16, { fw: 3, id: 'stallFortune', name: 'Fortunes Told', act: 'beatrice', dx: -1, if: morning });
+    m.spr(S.well, 22, 21, { fw: 2, id: 'wellL', name: 'Well', look: 'The town well. Somebody has dropped a ribbon down it.' });
+    [[14, 15], [31, 15], [14, 23], [31, 23], [24, 9], [35, 9], [38, 18]].forEach(([x, y]) => m.spr(S.lamp, x, y, { light: { r: 40, c: '255,220,140' }, dy: 1 }));
+    m.spr(S.barrel, 34, 10); m.spr(S.crate, 35, 11); m.spr(S.sack, 24, 13, { solid: false }); m.spr(S.flowerpot, 36, 18, { solid: false }); m.spr(S.flowerpot, 43, 18, { solid: false });
+    m.spr(S.sign, 24, 3, { id: 'signL', name: 'Signpost', look: '"Welcome to LESTERFIELD." Below it, in smaller letters: "Kraxenville — north, through the Dark Forest."' });
+    m.spr(S.sign, 2, 18, { id: 'signLW', name: 'Signpost', look: '"WOCKVILLE — west."' });
+    // ---- trees round the edges
+    m.keep(13, 4, 24, 26); m.keep(36, 3, 12, 31); m.keep(0, 17, 14, 6); m.keep(20, 0, 6, 6); m.keep(5, 8, 9, 6); m.keep(6, 21, 8, 6);
+    m.scatter((x, y, r) => m.tree(x, y, TREES[Math.floor(r() * TREES.length)]), 70, [0, 0, 48, 36], GRASS, 311, 2);
+    // ---- exits & spawns
+    m.zone(14, 18, 5, 2, 'trinketHug', s => s.flags.morning && !s.flags.helenaMet);
+    m.zone(32, 19, 5, 2, 'libNotice', s => s.flags.helenaMet && !s.flags.libNoticed);
+    m.zone(38, 24, 10, 2, 'stableEnd', s => s.flags.bookBought && !s.flags.ch2Done);
+    m.exit(22, 0, 2, 1, 'forest_bog', 'south', { gate: 'lesterNorth' });
+    m.exit(0, 19, 1, 2, null, null, { gate: 'lesterWest' });
+    m.spawn('north', 22, 2, 'down'); m.spawn('arrive', 23, 10, 'right'); m.spawn('tavern', 27, 9, 'down'); m.spawn('inn', 40, 18, 'down');
+    m.spawn('library', 33, 19, 'down'); m.spawn('yard', 42, 26, 'down');
+    // ---- people
+    m.npc({ id: 'smith', char: 'smith', x: 20, y: 10, dir: 'left', name: 'Weaponsmith', act: 'smith', color: '#5a5a6a', voice: 0.7 });
+    m.npc({ id: 'gus', char: 'gus', x: 43, y: 27, dir: 'down', name: 'Gus', act: 'gus', color: '#8a6a3a', voice: 0.85 });
+    m.npc({ id: 'aldricL', char: 'aldric', x: 29, y: 9, dir: 'down', name: 'Aldric', act: 'crewL', color: '#3a6a9a', voice: 1.05, if: s => s.flags.lArrived && !s.flags.tavIntro });
+    m.npc({ id: 'ronaldL', char: 'ronald', x: 31, y: 9, dir: 'down', name: 'Ronald', act: 'crewL', color: '#7a5a3a', voice: 0.7, if: s => s.flags.lArrived && !s.flags.tavIntro });
+    m.npc({ id: 'aldricY', char: 'aldric', x: 40, y: 26, dir: 'down', name: 'Aldric', act: 'crewL', color: '#3a6a9a', voice: 1.05, if: s => s.flags.morning && !s.flags.ch2Done });
+    m.npc({ id: 'ronaldY', char: 'ronald', x: 46, y: 28, dir: 'left', name: 'Ronald', act: 'crewL', color: '#7a5a3a', voice: 0.7, if: s => s.flags.morning && !s.flags.ch2Done });
+    m.npc({ id: 'trinket', char: 'trinketSeller', x: 16, y: 18, dir: 'down', name: 'Trinket Seller', act: 'trinketStall', color: '#2a6a7a', voice: 0.9, if: morning });
+    m.npc({ id: 'jamseller', char: 'jamSeller', x: 21, y: 18, dir: 'down', name: 'Jam Seller', act: 'jamStall', color: '#8a3a6a', voice: 1.2, if: morning });
+    m.npc({ id: 'beatrice', char: 'beatrice', x: 28, y: 18, dir: 'down', name: 'Madame Beatrice', act: 'beatrice', color: '#6a4a7a', voice: 0.6, if: morning });
+    m.npc({ id: 'musicA', char: 'musicA', x: 15, y: 21, dir: 'right', name: 'Lute Player', act: 'musician', color: '#a87a24', voice: 1.0, if: morning });
+    m.npc({ id: 'musicB', char: 'musicB', x: 26, y: 22, dir: 'down', name: 'Drummer', act: 'musician', color: '#2a6a6a', voice: 0.8, if: morning });
+    m.npc({ id: 'musicC', char: 'musicC', x: 30, y: 21, dir: 'left', name: 'Flute Player', act: 'musician', color: '#a83a3a', voice: 1.3, if: morning });
+    m.npc({ id: 'kid3', char: 'kid3', x: 19, y: 20, dir: 'right', name: 'Wren', act: 'lkids', color: '#c86a2a', wander: 3, voice: 1.7, if: morning });
+    m.npc({ id: 'kid4', char: 'kid4', x: 24, y: 19, dir: 'left', name: 'Bea', act: 'lkids', color: '#b8902a', wander: 3, voice: 1.8, if: morning });
+    m.npc({ id: 'townA', char: 'townA', x: 18, y: 13, dir: 'down', name: 'Townsman', act: 'townsfolk', color: '#6a4e34', wander: 2, voice: 0.85, if: s => !evening(s) });
+    m.npc({ id: 'townB', char: 'townB', x: 28, y: 20, dir: 'left', name: 'Townswoman', act: 'townsfolk', color: '#4a5a9a', wander: 2, voice: 1.15, if: s => !evening(s) });
+    return m;
+  };
+
+  // =============================================================== LESTERFIELD TAVERN (interior)
+  build.ltavern = () => {
+    const m = B('ltavern', 18, 12, 'wood', 303);
+    m.name = 'Lesterfield Tavern'; m.music = 'dawn'; m.interior = true;
+    m.fill(0, 0, 18, 1, 'wallTop'); m.fill(1, 1, 16, 2, 'wallPlaster'); m.fill(0, 0, 1, 12, 'wallTop'); m.fill(17, 0, 1, 12, 'wallTop'); m.fill(0, 11, 18, 1, 'wallTop'); m.set(8, 11, 'wood'); m.set(9, 11, 'wood');
+    m.set(14, 2, 'wood'); m.set(15, 2, 'wood');
+    m.spr(S.fireplace, 2, 2, { fw: 2, dy: 6, id: 'tfire', name: 'Fireplace', look: 'A roaring fire. Luminara loved a warm fire, especially during the colder months.', light: { r: 54, c: '255,170,80' } });
+    m.spr(S.window, 5, 1, { solid: false, dy: -2, wallDecor: true }); m.spr(S.window, 11, 1, { solid: false, dy: -2, wallDecor: true });
+    m.spr(S.stairsUp, 14, 1, { fw: 2, fh: 2, solid: false, dy: 0, id: 'tstairs', name: 'Stairs up', look: 'Narrow wooden stairs, up to the guest rooms.', noShadow: true, decal: true });
+    m.spr(S.stairsDown, 14, 8, { fw: 2, solid: false, decal: true, id: 'tcellar', name: 'Cellar steps', look: 'Steps down to the cellar.', noShadow: true, dy: 6 });
+    m.spr(S.counter, 7, 4, { fw: 4, id: 'tcounter', name: 'Front Bench', act: 'lorden' });
+    m.spr(S.mug, 8, 4, { solid: false, dx: 4, dy: -12, sortOff: 1 }); m.spr(S.mug, 10, 4, { solid: false, dx: 8, dy: -12, sortOff: 1 });
+    m.spr(S.table, 3, 6, { fw: 2, id: 'fireTable', name: 'Table by the Fire', act: 'fireTable' });
+    m.spr(S.stewBowl, 3, 6, { solid: false, dx: 10, dy: -12, sortOff: 1, if: s => s.flags.stewEaten });
+    m.spr(S.chairFront, 2, 6, { dx: 2 }); m.spr(S.chairFront, 5, 6, { dx: 2 });
+    m.spr(S.table, 10, 8, { fw: 2 }); m.spr(S.mug, 10, 8, { solid: false, dx: 6, dy: -13, sortOff: 1 }); m.spr(S.mug, 11, 8, { solid: false, dx: 6, dy: -13, sortOff: 1 });
+    m.spr(S.table, 4, 9, { fw: 2 }); m.spr(S.candle, 4, 9, { solid: false, dx: 12, dy: -14, sortOff: 1, light: { r: 24, c: '255,200,120' } });
+    m.spr(S.barrel, 1, 9); m.spr(S.barrel, 16, 5); m.spr(S.plant, 16, 9);
+    m.exit(8, 11, 2, 1, 'lesterfield', 'tavern');
+    m.exit(14, 2, 2, 1, 'jroom', 'stairs');
+    m.exit(14, 9, 2, 1, 'lcellar', 'stairs');
+    m.spawn('door', 8, 10, 'up'); m.spawn('stairs', 14, 3, 'down'); m.spawn('cellar', 13, 9, 'left');
+    m.npc({ id: 'lorden', char: 'lorden', x: 9, y: 3, dir: 'down', name: 'Lorden', act: 'lorden', color: '#7a3a3a', voice: 0.8 });
+    m.npc({ id: 'maid', char: 'maid', x: 13, y: 5, dir: 'left', name: 'Kitchen Maid', act: 'maid', color: '#3e5a7a', voice: 1.25 });
+    m.npc({ id: 'patron1', char: 'townA', x: 9, y: 9, dir: 'right', name: 'Patron', act: 'patrons', color: '#6a4e34', voice: 0.8 });
+    m.npc({ id: 'patron2', char: 'townB', x: 12, y: 9, dir: 'left', name: 'Patron', act: 'patrons', color: '#4a5a9a', voice: 1.1 });
+    m.npc({ id: 'aldricT', char: 'aldric', x: 3, y: 9, dir: 'right', name: 'Aldric', act: 'crewL', color: '#3a6a9a', voice: 1.05, if: s => s.flags.cellarDone && !s.flags.gusPaid });
+    m.npc({ id: 'ronaldT', char: 'ronald', x: 6, y: 9, dir: 'left', name: 'Ronald', act: 'crewL', color: '#7a5a3a', voice: 0.7, if: s => s.flags.cellarDone && !s.flags.gusPaid });
+    return m;
+  };
+
+  // =============================================================== THE TAVERN CELLAR
+  build.lcellar = () => {
+    const m = B('lcellar', 14, 10, 'stone', 305);
+    m.name = 'Tavern Cellar'; m.music = 'forest'; m.interior = true;
+    m.fill(0, 0, 14, 1, 'wallTop'); m.fill(1, 1, 12, 2, 'wallStone'); m.fill(0, 0, 1, 10, 'wallTop'); m.fill(13, 0, 1, 10, 'wallTop'); m.fill(0, 9, 14, 1, 'wallTop');
+    m.set(1, 2, 'stone'); m.set(2, 2, 'stone');
+    m.spr(S.stairsUp, 1, 1, { fw: 2, fh: 2, solid: false, decal: true, noShadow: true, id: 'cstairs', name: 'Steps up', look: 'Steps back up to the tavern.' });
+    m.spr(S.wineRack, 5, 1, { fw: 4, solid: false, wallDecor: true, dy: 2, id: 'wineRack', name: 'Wine Rack', look: 'Expensive wines lined the shelves of a wine rack that covered an entire wall of the room.' });
+    m.spr(S.crate, 1, 6); m.spr(S.crate, 2, 7); m.spr(S.crate, 1, 8); m.spr(S.barrel, 3, 8);
+    // the ale corner, bottom right; the three new barrels end up here
+    for (const [x, y] of [[12, 6], [12, 7], [12, 8], [11, 8]]) m.spr(S.barrel, x, y, { id: 'ale' + x + y, name: 'Ale', look: 'Barrels of ale, stacked in the corner.' });
+    for (const [x, y] of [[10, 8], [11, 7], [10, 7]]) m.spr(S.barrel, x, y, { if: s => s.flags.cellarDone, id: 'newAle' + x + y, name: 'Ale', look: 'The barrels from Kraxenville, snug in the ale corner.' });
+    for (const [x, y] of [[5, 5], [6, 6], [4, 7]]) m.spr(S.barrel, x, y, { if: s => !s.flags.cellarDone, id: 'cbarrel' + x + y, name: 'Barrels from Kraxenville', act: 'cellarBarrels' });
+    m.spr(S.candle, 9, 3, { solid: false, light: { r: 40, c: '255,190,110' } });
+    m.exit(1, 2, 2, 1, 'ltavern', 'cellar');
+    m.spawn('stairs', 2, 3, 'down');
+    m.npc({ id: 'aldricC', char: 'aldric', x: 7, y: 5, dir: 'left', name: 'Aldric', act: 'crewL', color: '#3a6a9a', voice: 1.05, if: s => !s.flags.cellarDone });
+    m.npc({ id: 'ronaldC', char: 'ronald', x: 3, y: 5, dir: 'right', name: 'Ronald', act: 'crewL', color: '#7a5a3a', voice: 0.7, if: s => !s.flags.cellarDone });
+    return m;
+  };
+
+  // =============================================================== JORREN'S ROOM (top of the tavern stairs)
+  build.jroom = () => {
+    const m = B('jroom', 12, 9, 'wood', 307);
+    m.name = 'Upstairs at the Tavern'; m.music = 'dawn'; m.interior = true;
+    m.fill(0, 0, 12, 1, 'wallTop'); m.fill(1, 1, 10, 2, 'wallPlaster'); m.fill(0, 0, 1, 9, 'wallTop'); m.fill(11, 0, 1, 9, 'wallTop'); m.fill(0, 8, 12, 1, 'wallTop'); m.set(5, 8, 'wood'); m.set(6, 8, 'wood');
+    m.spr(S.window, 3, 1, { solid: false, dy: -2, wallDecor: true });
+    m.spr(S.doorIn, 8, 2, { solid: false, wallDecor: true, dy: -12, id: 'guestDoor', name: 'Guest Room', act: 'guestDoor' });
+    m.spr(S.tableSmall, 5, 4, { dx: 6, id: 'jtable', name: 'Small Table', look: 'Papers, neatly organised, and a pipe.' });
+    m.spr(S.papers, 5, 4, { solid: false, dx: 6, dy: -12, sortOff: 1 });
+    m.obj({ img: S.pipe, x: 6, y: 4, solid: false, dx: 4, dy: -12, sortOff: 2, smoke: [6 * 16 + 9, 4 * 16 + 2] });
+    m.spr(S.chairFront, 4, 4, { dx: 6, dy: -2 });
+    m.spr(S.bookPile, 1, 3); m.spr(S.chest, 10, 6);
+    m.exit(5, 8, 2, 1, 'ltavern', 'stairs');
+    m.spawn('stairs', 5, 7, 'up');
+    m.npc({ id: 'jorren', char: 'jorren', x: 4, y: 3, dir: 'down', name: 'Jorren', act: 'jorren', color: '#4a5a4a', voice: 0.75 });
+    return m;
+  };
+
+  // =============================================================== LESTERFIELD INN (ground floor)
+  build.linn = () => {
+    const m = B('linn', 18, 12, 'wood', 309);
+    m.name = 'Lesterfield Inn'; m.music = 'dawn'; m.interior = true;
+    m.fill(0, 0, 18, 1, 'wallTop'); m.fill(1, 1, 16, 2, 'wallPlaster'); m.fill(0, 0, 1, 12, 'wallTop'); m.fill(17, 0, 1, 12, 'wallTop'); m.fill(0, 11, 18, 1, 'wallTop'); m.set(8, 11, 'wood'); m.set(9, 11, 'wood');
+    m.set(1, 2, 'wood'); m.set(2, 2, 'wood');
+    m.spr(S.stairsUp, 1, 1, { fw: 2, fh: 2, solid: false, decal: true, noShadow: true, id: 'istairs', name: 'Stairs up', look: 'Stairs up to the guest rooms.' });
+    m.spr(S.fireplace, 14, 2, { fw: 2, dy: 6, id: 'ifire', name: 'Fireplace', look: 'A cosy fire crackles in the hearth.', light: { r: 50, c: '255,170,80' } });
+    m.spr(S.window, 5, 1, { solid: false, dy: -2, wallDecor: true }); m.spr(S.window, 11, 1, { solid: false, dy: -2, wallDecor: true });
+    m.spr(S.counter, 7, 4, { fw: 4, id: 'icounter', name: 'Front Bench', act: 'gwen' });
+    m.spr(S.candle, 7, 4, { solid: false, dx: 4, dy: -14, sortOff: 1, light: { r: 26, c: '255,200,120' } });
+    m.spr(S.rug, 7, 7, { fw: 3, fh: 2, solid: false, decal: true });
+    m.spr(S.table, 3, 7, { fw: 2, id: 'itable1', name: 'Table', look: 'A table by the window, set for supper.' });
+    m.spr(S.table, 12, 8, { fw: 2, id: 'itable2', name: 'Table', look: 'A long table, worn smooth.' });
+    m.spr(S.chairFront, 2, 7, { dx: 2 }); m.spr(S.chairFront, 5, 7, { dx: 2 }); m.spr(S.chairFront, 11, 8, { dx: 2 });
+    m.spr(S.plant, 16, 9); m.spr(S.barrel, 1, 9);
+    m.exit(8, 11, 2, 1, 'lesterfield', 'inn', { gate: 'innDoor' });
+    m.exit(1, 2, 2, 1, 'lroom', 'door', { gate: 'innStairs' });
+    m.spawn('door', 8, 10, 'up'); m.spawn('stairs', 2, 3, 'down');
+    m.npc({ id: 'gwen', char: 'friend', x: 9, y: 3, dir: 'down', name: 'Gwendolyn', nameFn: true, act: 'gwen', color: '#3a7ad8', voice: 1.3 });
+    m.npc({ id: 'aldricI', char: 'aldric', x: 12, y: 9, dir: 'up', name: 'Aldric', act: 'crewL', color: '#3a6a9a', voice: 1.05, if: s => s.flags.gusPaid && !s.flags.morning });
+    m.npc({ id: 'ronaldI', char: 'ronald', x: 14, y: 9, dir: 'up', name: 'Ronald', act: 'crewL', color: '#7a5a3a', voice: 0.7, if: s => s.flags.gusPaid && !s.flags.morning });
+    m.npc({ id: 'guest1', char: 'townB', x: 4, y: 9, dir: 'up', name: 'Guest', act: 'innGuest', color: '#4a5a9a', voice: 1.1 });
+    return m;
+  };
+
+  // =============================================================== LUMINARA'S GUEST ROOM AT THE INN
+  build.lroom = () => {
+    const m = B('lroom', 12, 9, 'wood', 311);
+    m.name = 'Your Room at the Inn'; m.music = 'dawn'; m.interior = true;
+    m.fill(0, 0, 12, 1, 'wallTop'); m.fill(1, 1, 10, 2, 'wallPlaster'); m.fill(0, 0, 1, 9, 'wallTop'); m.fill(11, 0, 1, 9, 'wallTop'); m.fill(0, 8, 12, 1, 'wallTop'); m.set(5, 8, 'wood'); m.set(6, 8, 'wood');
+    m.spr(S.window, 3, 1, { solid: false, dy: -2, wallDecor: true });
+    m.spr(S.rugBlue, 4, 5, { fw: 2, fh: 2, solid: false, decal: true, dy: 4 });
+    m.spr(S.bed, 1, 3, { fh: 2, dx: -2, id: 'ibed', name: 'Bed', act: 'innBed' });
+    m.spr(S.bookshelf, 5, 2, { fw: 2, id: 'bookshelf', name: 'Bookshelf', act: 'bookshelf', dy: 0 });
+    m.spr(S.tableSmall, 9, 4, { dx: 4, id: 'roomTable', name: 'Small Table', act: 'roomTable' });
+    m.spr(S.quill, 9, 4, { solid: false, dx: 4, dy: -14, sortOff: 1 });
+    m.spr(GFX.ICONS.paper, 9, 4, { solid: false, dx: 10, dy: -15, sortOff: 1, if: s => !s.flags.mapCopied && !s.inv.includes('paper') && !s.inv.includes('mapPaper') });
+    m.spr(GFX.ICONS.lanternLit, 9, 4, { solid: false, dx: 12, dy: -20, sortOff: 2, id: 'roomLantern', name: 'Your Lantern', act: 'roomLantern', light: { r: 46, c: '255,210,120' }, if: s => s.flags.lanternOnTable });
+    m.spr(S.aethBook, 9, 4, { solid: false, dx: 1, dy: -12, sortOff: 3, id: 'aethBook', name: 'The Book of Aetheryon', act: 'aethBook', if: s => s.flags.aethRead && !s.flags.bookShelved });
+    m.spr(S.chairFront, 8, 4, { dx: 6, dy: -2 });
+    m.spr(S.chest, 10, 7); m.spr(S.plant, 1, 7);
+    m.exit(5, 8, 2, 1, 'linn', 'stairs', { gate: 'roomDoor' });
+    m.spawn('door', 5, 7, 'up'); m.spawn('bed', 2, 6, 'up');
+    return m;
+  };
+
+  // =============================================================== THE ENCHANTED LIBRARY (bookshop)
+  build.library = () => {
+    const m = B('library', 14, 10, 'wood', 313);
+    m.name = 'The Enchanted Library'; m.music = 'wonder'; m.interior = true;
+    m.fill(0, 0, 14, 1, 'wallTop'); m.fill(1, 1, 12, 2, 'wallWood'); m.fill(0, 0, 1, 10, 'wallTop'); m.fill(13, 0, 1, 10, 'wallTop'); m.fill(0, 9, 14, 1, 'wallTop'); m.set(6, 9, 'wood'); m.set(7, 9, 'wood');
+    m.spr(S.bookshelf, 1, 2, { fw: 2, dy: 0, id: 'lshelf1', name: 'Bookshelf', act: 'libShelf' });
+    m.spr(S.bookshelf, 9, 2, { fw: 2, dy: 0, id: 'lshelf2', name: 'Bookshelf', act: 'libShelf' });
+    m.spr(S.window, 5, 1, { solid: false, dy: -2, wallDecor: true }); m.spr(S.window, 12, 1, { solid: false, dy: -2, wallDecor: true });
+    for (const [x, y] of [[1, 6], [2, 7], [11, 6], [12, 7], [10, 8], [3, 8]]) m.spr(S.bookPile, x, y, { id: 'pile' + x + y, name: 'A pile of books', act: 'libShelf' });
+    m.spr(S.counter, 5, 4, { fw: 4, id: 'lcounter', name: 'Counter', look: 'A counter heaped with second-hand books.' });
+    m.spr(S.lockedBook, 7, 4, { solid: false, dx: 2, dy: -12, sortOff: 1, id: 'lockedBook', name: 'A Locked Book', act: 'lockedBook', if: s => !s.flags.bookBought });
+    m.spr(S.candle, 5, 4, { solid: false, dx: 4, dy: -14, sortOff: 1, light: { r: 30, c: '255,200,120' } });
+    m.exit(6, 9, 2, 1, 'lesterfield', 'library');
+    m.spawn('door', 6, 8, 'up');
+    m.npc({ id: 'bookkeeper', char: 'bookkeeper', x: 7, y: 3, dir: 'down', name: 'The Bookkeeper', act: 'bookkeeper', color: '#6a5a3a', voice: 0.8 });
+    m.npc({ id: 'helenaL', char: 'helena', x: 11, y: 5, dir: 'up', name: 'Helena', act: 'helena', color: '#2a6a4e', voice: 1.25, if: s => s.flags.helenaMet && !s.flags.bookOpened });
     return m;
   };
 
@@ -2075,6 +2386,7 @@ const STORY = (() => {
   const LEAVES = [];   // ids of golden leaves placed in the world (for Old Maud's side story)
 
   function register(ch) {
+    for (const q of Object.values(ch.quests || {})) q.ch = ch.n;   // which chapter each quest belongs to (the quest log groups them)
     Object.assign(ITEMS, ch.items || {}); Object.assign(QUESTS, ch.quests || {});
     Object.assign(ACT, ch.act || {}); Object.assign(USE, ch.use || {}); Object.assign(COMBOS, ch.combos || {});
     Object.assign(GATES, ch.gates || {}); Object.assign(ENTRIES, ch.journal || {}); Object.assign(SPEAKERS, ch.speakers || {});
@@ -2151,6 +2463,9 @@ const STORY = (() => {
     cottage: { hillside: [6, 9] }, hillside: { cottage: [14, 6], town: [14, 33] },
     town: { hillside: [19, 0], guild: [24, 13], cauldron: [10, 30], road: [12, 41] }, guild: { town: [7, 10] }, cauldron: { town: [7, 10] },
     road: { town: [14, 0], brushwood: [14, 43] }, brushwood: { road: [16, 0] },
+    lesterfield: { forest_bog: [22, 0], ltavern: [27, 8], linn: [40, 16], library: [33, 18] },
+    ltavern: { lesterfield: [8, 11], lcellar: [14, 9], jroom: [14, 2] }, lcellar: { ltavern: [1, 2] }, jroom: { ltavern: [5, 8] },
+    linn: { lesterfield: [8, 11], lroom: [1, 2] }, lroom: { linn: [5, 8] }, library: { lesterfield: [6, 9] },
   };
   function route(from, to) {
     if (from === to) return null;
@@ -2161,7 +2476,7 @@ const STORY = (() => {
     return n;
   }
   function goal() { return chapter().goal(); }
-  function objective() { return goal()[0]; }
+  function objective() { return goal()[0].replace(/{friend}/g, G.S.friendName); }
   function compass(mapId) {
     const g = goal(); if (!g[1]) return null;
     if (g[1] === mapId) return { x: g[2], y: g[3] };
@@ -2196,7 +2511,7 @@ const STORY = (() => {
       if (d.done(s)) h += `<li class="ok">✓ <b>${d.title}</b> — ${fr(d.yes)}</li>`;
       else h += `<li class="no">✗ <b>${d.title}</b> — ${fr(d.no)} <span class="miss">Missed: ${d.miss}</span></li>`;
     }
-    h += `</ul><h4>Your Journey</h4><p>Level ${s.lvl} · ${s.xp} experience · ${s.leaves.length} of ${LEAVES.length} golden leaves · ${s.coins} copper · played ${mins} min</p>`;
+    h += `</ul><h4>Your Journey</h4><p>Level ${s.lvl} · ${s.xp} experience · ${s.leaves.length} of ${LEAVES.length} golden leaves · ${G.money(s.coins)} · played ${mins} min</p>`;
     h += done < sides.length ? `<p class="dim">Want to find what you missed? Start a new game in another save slot from <b>Players &amp; Saves</b>.</p>` : `<p class="dim">Every side story found. What a true Light-Bearer!</p>`;
     return h + '</div>';
   }
@@ -3135,7 +3450,7 @@ const STORY = (() => {
 
   // ================================================================ STARTING THE CHAPTER
   async function begin() {
-    const f = F(); f.ch2Started = true;
+    const f = F(); f.ch2Started = true; if (!has('comb')) G.give('comb', true);
     G.loadMap('forest_path', 'north'); G.setParty(party()); G.music('forest');
   }
   async function forestIntro() {
@@ -3346,13 +3661,703 @@ const STORY = (() => {
     await nar('She was very pleased they were nearing Lesterfield, as she could see the opening through the trees ahead.');
   }
 
+  // =====================================================================================================================
+  //  STAGES 2–4: LESTERFIELD (book ch4), THE INN (book ch5), MARKET MORNING (book ch6)
+  //  Time of day: afternoon on arrival → evening once Gus has the horses (gusPaid) → night in the inn (slept) → morning.
+  // =====================================================================================================================
+  Object.assign(ITEMS, {
+    comb: { name: 'Comb', icon: 'comb', desc: 'A wooden comb. Luminara always comes prepared.', self: true, selfLabel: 'Comb your hair' },
+    squareKey: { name: 'The Changing Key', icon: 'squareKey', desc: 'The strongbox key, changed in your satchel: once round with a jagged edge, now square with softer edges. Jorren says it changes shape near magical things. Take good care of it.' },
+    leafKey: { name: 'The Changing Key', icon: 'leafKey', desc: 'It changed shape once more as it neared the lock of a strange little book. Return it to the guild master once the quest is done.' },
+    letter: { name: 'Letter for the Guild Master', icon: 'sealedWrit', desc: "Jorren's letter, sealed with red wax, for Guild Master Henry in Kraxenville. You will hear about the quest once you deliver it." },
+    paper: { name: 'Sheet of Paper', icon: 'paper', desc: 'Fresh letter paper from the table in your room.' },
+    kaloraMap: { name: 'A Hidden Map', icon: 'kaloraMap', desc: 'Found between the middle pages of The Book of Aetheryon. It leads into the Dark Forest, and is signed: Kalora. It belongs in the book.' },
+    mapPaper: { name: 'Map and Paper', icon: 'kaloraMap', desc: "The hidden map with a fresh sheet of paper laid over it. In this dim light, the lines don't show through." },
+    mapCopy: { name: "Kalora's Map (copy)", icon: 'mapCopy', desc: 'Your own copy of the hidden map, traced against the glass of your lantern. It leads into the Dark Forest, where travellers rarely venture.' },
+    plumJam: { name: 'Plum Jam', icon: 'plumJam', desc: 'A jar of plum jam with beeswax over the top. Your second favourite (the blackberry was sold out).' },
+  });
+  const KEY = () => has('leafKey') ? 'leafKey' : has('squareKey') ? 'squareKey' : 'guildKey';
+  const isKey = it => it === 'guildKey' || it === 'squareKey' || it === 'leafKey';
+  const delivered = s => s.flags.cellarDone && s.flags.jorrenDone;
+  // pay what something costs; nothing the story needs may ever be out of reach, so a short purse gets a kind line
+  function pay(n) { if (G.S.coins >= n) { G.addCoins(-n); return true; } G.S.coins = 0; G.hud(); return false; }
+
+  Object.assign(QUESTS, {
+    delivery: { title: 'Delivery to Lesterfield', desc: 'Deliver the last barrels to the Lesterfield Tavern, and the strongbox to Jorren.', giver: "Merchants' Guild", xp: 40, steps: [
+      { t: 'Unload the barrels into the tavern cellar', done: s => s.flags.cellarDone, hint: ['The barrels go down to the cellar, beneath the tavern.', 'In the Lesterfield Tavern, take the steps down in the bottom right corner, then {act:the barrels} the crew carried down.'] },
+      { t: 'Deliver the strongbox to Jorren', done: s => s.flags.jorrenDone, hint: ['Lorden, the bartender, will know where Jorren is.', 'Go up the stairs in the top right corner of the tavern. Jorren is at the small table.'] },
+      { t: 'Have a hearty meal by the fire', done: s => s.flags.stewEaten, hint: ['All this work makes a carrier hungry.', '{Act:the table by the fireplace} in the tavern.'] },
+      { t: 'Leave the horses with Gus at the stables', done: s => s.flags.gusPaid, hint: s => delivered(s) ? ['The Lesterfield Inn Stables are beside the inn.', 'Walk east along the street, past the inn. Gus is in the stable yard with his pitchfork.'] : ['Finish the delivery first.', 'The barrels and the strongbox come first. Then the horses.'] },
+    ] },
+    inn: { title: 'A Night at the Inn', desc: 'Stay the night at the Lesterfield Inn.', xp: 40, steps: [
+      { t: 'Book a night at the Lesterfield Inn', done: s => s.flags.innBooked, hint: ['Gwendolyn looks after the inn.', 'Go into the Lesterfield Inn, on the east street, and talk to Gwendolyn at the front bench.'] },
+      { t: 'Find something good to read', done: s => s.flags.guideRead, hint: ['Luminara is an avid reader, and there are books in her room.', '{Act:the bookshelf} in your room, and choose the one that sounds most like your kind of book.'] },
+      { t: 'Go down to dinner', done: s => s.flags.dinnerEaten, hint: ['Gwendolyn said she would keep the kitchen open.', 'Go downstairs and talk to Gwendolyn at the front bench.'] },
+      { t: 'Read a little more before bed', done: s => s.flags.aethRead, hint: ['Another book on the shelf catches your eye.', '{Act:the bookshelf} again, and look for The Book of Aetheryon.'] },
+      { t: 'Get some sleep', done: s => s.flags.slept, hint: ['It is late, and tomorrow is a busy day.', '{Act:your bed}.'] },
+      { t: 'Put the book back on the shelf', done: s => s.flags.mapFound, hide: s => !s.flags.slept, hint: ['You left something out.', '{Act:The Book of Aetheryon}, still on the table.'] },
+      { t: 'Make a copy of the hidden map', done: s => s.flags.mapCopied, hide: s => !s.flags.mapFound, hint: s => !has('paper') && !has('mapPaper') ? ['You will need something to draw on.', 'There is paper on the small table in your room. {Act:the table}.'] : ['Light shines through paper.', `Open your satchel, choose the hidden map, {btn:Use…}, then {act:your lantern} on the table.`] },
+      { t: 'Return the map to the book, and the book to the shelf', done: s => s.flags.bookShelved, hide: s => !s.flags.mapCopied, hint: s => ['The original belongs in the book.', s.flags.mapReturned ? '{Act:the book} again to put it on the shelf.' : 'Open your satchel, choose the hidden map, {btn:Use…}, then {act:the book} on the table.'] },
+      { t: 'Back to bed until morning', done: s => s.flags.morning, hide: s => !s.flags.bookShelved, hint: ['It is the middle of the night.', '{Act:your bed}.'] },
+      { t: 'Get ready for the day', done: s => s.flags.hairBraided && !s.flags.lanternOnTable, hide: s => !s.flags.morning, hint: s => !s.flags.hairBraided ? ['Your hair is knotted and tangled.', 'Open your satchel and use your comb.'] : ['Do you have all your belongings?', 'Your lantern is still on the table.'] },
+      { t: 'Say goodbye to Gwendolyn', done: s => s.flags.gwenBye, hide: s => !s.flags.morning, hint: ['Gwendolyn is downstairs.', 'Go downstairs and talk to Gwendolyn at the front bench.'] },
+    ] },
+    market: { title: 'Market Morning', desc: 'A morning at the Lesterfield market before heading home.', xp: 40, steps: [
+      { t: 'Browse the market stalls', done: s => s.flags.helenaMet, hint: ['The market square is full of stalls this morning.', 'Walk into the market square, and stop at the trinket stall with the teal awning.'] },
+      { t: 'Find the bookshop you walked past', done: s => s.flags.libVisited, hint: ['Did you walk past something on your way?', 'Look at the narrow wooden shop between the market square and the inn, with books piled up in its window.'] },
+      { t: 'Open the locked book', done: s => s.flags.bookOpened, hint: ['The bookkeeper cannot open it. Can you?', 'Open your satchel, choose your key, {btn:Use…}, then {act:the locked book} on the counter.'] },
+      { t: 'Buy the book', done: s => s.flags.bookBought, hint: ['The bookkeeper would like it to go to a good home.', 'Talk to the bookkeeper.'] },
+      { t: 'Meet Aldric and Ronald at the stables', done: s => s.flags.ch2Done, hint: ['They are waiting with the wagons.', 'Walk east along the street to the stable yard, past the inn.'] },
+    ] },
+    goodRead: { title: 'A Good Read', side: true, desc: 'A little library of old books in your room at the inn.', xp: 20, steps: [
+      { t: 'Masters of the Dragons', done: s => s.flags.readDragons, hint: ['On the bookshelf in your room.'] },
+      { t: 'Needlepoint and Embroidery', done: s => s.flags.readNeedle, hint: ['On the bookshelf in your room.'] },
+      { t: 'Survival Guide to the Dark Forest', done: s => s.flags.guideRead, hint: ['On the bookshelf in your room.'] },
+    ] },
+    beatrice: { title: 'Madame Beatrice', side: true, desc: 'Helena met a lady at the market who tells fortunes: palm readings, tea leaves and stones.', giver: 'Helena', xp: 15, steps: [
+      { t: 'Have your fortune read', done: s => s.flags.beatriceDone, hint: ['She has a crow on her shoulder.', 'Madame Beatrice is at the stall with the purple awning, at the top right of the market square.'] },
+    ] },
+    jam: { title: 'Plum Jam', side: true, desc: 'A stall of jams and conserves, with beeswax over the jars.', xp: 10, steps: [
+      { t: 'Buy a jar of jam', done: s => s.flags.jamBought, hint: ['Talk to the jam seller.'] },
+    ] },
+    song: { title: 'The Song of Aetheryon', side: true, desc: 'The musicians of Lesterfield sing about the ancient spirits, the dragons, and Aetheryon.', xp: 20, steps: [
+      { t: 'Hear all three verses', done: s => s.flags.verse1 && s.flags.verse2 && s.flags.verse3, hint: s => ['Three musicians play around the market square.', 'Still to hear: ' + [['verse1', 'the lute player'], ['verse2', 'the drummer'], ['verse3', 'the flute player']].filter(([k]) => !s.flags[k]).map(([, w]) => w).join(', ') + '.'] },
+    ] },
+  });
+
+  // ================================================================ ARRIVING IN LESTERFIELD
+  async function arriveLesterfield() {
+    const f = F(); if (f.lArrived) return;
+    f.lArrived = true; f.reachedLesterfield = true; G.refresh();
+    if (!has('comb')) G.give('comb', true);
+    finishQuest('darkforest');
+    await nar('The companions arrived at their destination, Lesterfield. The town was bustling with villagers, so they took their time moving along the road. They continued into town until they spotted the Lesterfield Tavern.');
+    const sm = G.npc('smith');
+    if (sm) await G.camTo(sm.x, sm.y - 16);
+    for (let i = 0; i < 3; i++) { G.sfx('hammer'); await G.wait(220); }
+    await nar('As they moved through the town, they heard a metallic scraping sound coming from the weaponsmith. He was working hard on straightening a long broadsword.');
+    await think('*Perhaps it would be used by a knight or a great warrior.*');
+    await G.camTo(null);
+    startQuest('delivery');
+    await think("The last barrels go to the Lesterfield Tavern, and the strongbox to Jorren.");
+  }
+  ACT.smith = async () => say('smith', pick(["Fine steel, this. Takes patience to straighten a blade this long.", "A knight's sword, or a great warrior's. I don't ask, and they don't tell.", 'Mind the sparks, Light-Bearer!']));
+  ACT.smithyDoor = async () => nar('The weaponsmith works out front today. Blades and armour hang in the window.');
+  ACT.myWagonL = async () => think(F().jorrenDone ? "The barrels are delivered. The horses will want the stables soon." : "My wagon, parked outside the tavern. The strongbox is safe in my satchel.");
+  ACT.otherWagonL = async () => nar('One of the guild wagons, with the last barrels for the tavern on the back.');
+  ACT.yardHorse = async (t) => { const n = t.ent ? t.ent.name : 'The horse'; await nar(F().morning ? `${n} is rested and ready for the road.` : `${n} munches hay in the stable yard, settled for the night.`); };
+  ACT.stableDoor = async () => nar(F().gusPaid ? 'Inside, the horses rustle in the straw.' : 'The stables. Gus keeps them spotless.');
+  ACT.townsfolk = async (t) => say(t.id, pick(F().morning ? ['Lovely morning for the market!', 'Have you heard the musicians? They sing about Aetheryon. My grandmother sang that song.', 'The jam stall has plum today. Get there before it goes!'] : ["They say a gateway has opened in the Dark Forest. All sorts of creatures coming out of it.", 'The Light-Bearer! Bringing goods from Kraxenville again?', "Lorden's rabbit stew is the best in Lesterfield. Don't tell the inn I said so."]));
+  ACT.crewL = async (t) => {
+    const f = F(), al = /aldric/.test(t.id), who = al ? t.id : t.id;
+    if (!f.tavIntro) return say(who, al ? "The tavern's right there. Let's get these barrels inside." : 'I doubt the barrels will carry themselves.');
+    if (!f.cellarDone) return say(who, al ? "Into the corner with the rest of the ale, Light-Bearer." : 'Heavy as anything, these. Mind your back.');
+    if (!f.gusPaid) return say(who, al ? (f.jorrenDone ? "When you're ready, we'll take the horses to Gus for the night." : "We'll wait here. Go and see this Jorren, then we'll take the horses to the stables.") : pick(["I doubt I'll ever get used to Lorden's ale.", "Go on, we'll be here."]));
+    if (!f.morning) return say(who, al ? "A good day's work. Lesterfield before dark, just like you said." : 'I doubt I will sleep a wink. That deer…');
+    if (!f.bookBought) return say(who, al ? "We'll head off once you're done at the market. Kraxenville by midday!" : 'I doubt we will make midday. But go on.');
+    return stableEnd();
+  };
+
+  // ================================================================ THE TAVERN, THE CELLAR AND JORREN
+  async function tavernIntro() {
+    const f = F(); if (f.tavIntro) return; f.tavIntro = true; G.refresh();
+    await nar('The companions entered the tavern. They heard loud conversations and smelled the aromas of fresh bread, cooked meat and wood smoke. Luminara loved a warm fire, especially during the colder months.');
+    await say('lorden', "Ah, the barrels from Kraxenville! Down the cellar steps with them, if you would. The ale corner's at the back.");
+    await say('aldric', 'Right you are. Come on, Ron.');
+    await think('The cellar steps are in the corner.');
+  }
+  async function cellarIntro() {
+    const f = F(); if (f.cellarIntro) return; f.cellarIntro = true;
+    await nar('They met with the tavern keepers and unloaded the final barrels into the wine cellar, beneath the tavern. The cellar was built from cobblestone. It was chilly in the cellar. There was a faint smell of old wood from the beams above.');
+    await nar('An assortment of alcoholic beverages was stored in wooden barrels and crates. Expensive wines lined the shelves of a wine rack that covered an entire wall of the room. In the corner of the room, barrels of ale were stored.');
+    await say('ronaldC', 'Where do these go, then?');
+    await say('aldricC', 'In the corner, with the rest of the ale.');
+  }
+  ACT.cellarBarrels = async () => {
+    const f = F(); if (f.cellarDone) return;
+    await G.tip('heave');
+    await G.cellarPuzzle();
+    f.cellarDone = true; G.refresh(); G.sfx('done'); G.addXP(15);
+    await nar('The crew heaved the heavy barrels over to the corner with the rest of the ale.');
+    await say('ronaldC', 'I doubt my back will ever be the same.');
+    await say('aldricC', 'You said that in Brushwood, Ron.');
+    // Lorden comes down to see, and pays the guild's wage for the delivery
+    const lo = G.addNPC({ id: 'lordenC', char: 'lorden', x: 2, y: 3, dir: 'down', name: 'Lorden', color: '#7a3a3a', voice: 0.8 });
+    G.sfx('creak'); await G.walk('lordenC', 4, 4, 50);
+    await say('lordenC', "All here, and not a drop spilled! The guild's wage for the delivery, with my thanks: six silver.");
+    G.addCoins(60); f.wagePaid = true;
+    await say('lordenC', 'Come up to the front bench if you need anything.');
+    await G.walk('lordenC', 2, 3, 60); G.removeNPC('lordenC');
+    if (!f.jorrenDone) await think('Now, the strongbox. Jorren must be somewhere in the tavern.');
+  };
+  ACT.lorden = async () => {
+    const f = F();
+    if (!f.tavIntro) return tavernIntro();
+    if (!f.cellarDone) return say('lorden', "The barrels first, if you please. The cellar steps are in the corner.");
+    if (has('strongbox') && !f.askedLorden) {
+      f.askedLorden = true;
+      await L('This is for Jorren, I have been informed. Where shall I carry it?');
+      await nar('Lorden pointed towards the staircase in the corner of the room.');
+      return say('lorden', 'Over there. Up the stairs.');
+    }
+    if (!f.stewEaten) return say('lorden', "Hungry? Sit yourself down by the fire, and the stew will find you.");
+    return say('lorden', pick(['Safe travels, Light-Bearer.', "Busy night ahead. It's always busy when the Kraxenville caravan's in.", 'The ale from Kraxenville keeps my regulars very happy.']));
+  };
+  ACT.maid = async () => say('maid', F().stewEaten ? pick(['Was the stew to your liking?', "We'll have bread out of the oven again soon."]) : "The rabbit stew's hot. Take a seat by the fire, and I'll bring you a bowl.");
+  ACT.patrons = async (t) => say(t.id, pick(['…and I said, a gateway? In the Dark Forest? Pull the other one!', 'Shh, the Light-Bearer is here. She goes through that forest all the time.', "A deer walking on two legs? You've had too much ale, friend.", 'To the Kraxenville caravan!']));
+  ACT.fireTable = async () => {
+    const f = F();
+    if (f.stewEaten) return nar('A warm table by the fire. The empty bowl has been licked clean.');
+    await nar('Luminara ordered a hearty meal and sat down at a nearby table by the warm fire.');
+    const m = G.npc('maid'); if (m) { await G.walk('maid', 5, 6, 50); G.face('maid', 'left'); }
+    G.sfx('munch');
+    await nar('Luminara saw the kitchen maid approaching her table. She could smell the hot stew that she had ordered. It was a rabbit stew with root vegetables. She relished each mouthful, as she was starving. She had been looking forward to this meal for some time now.');
+    f.stewEaten = true; G.S.hearts = G.S.maxHearts; G.hud(); G.refresh(); G.addXP(5);
+    if (m) G.walk('maid', 13, 5, 50);
+    if (f.jorrenDone && f.cellarDone && !f.gusPaid) { f.lateSaid = true; await nar('It was late afternoon, and there was still time to spare.'); await think('Time to take the horses to the stables for the night. Gus will have the stalls ready.'); }
+  };
+  async function upstairs() {
+    const f = F(); if (f.jroomIntro || !has('strongbox')) return; f.jroomIntro = true;
+    G.sfx('creak');
+    await nar('Luminara heaved the heavy strongbox up the narrow stairs. Step by step, she heard a creaking of each plank beneath her feet. Once she reached the top of the stairs she met with Jorren. He was seated at a small table, smoking a pipe and organising papers. He looked to be middle-aged.');
+  }
+  ACT.guestDoor = async () => nar(F().jorrenDone ? 'One of the small guest rooms. The strongbox is inside, locked once more.' : 'The door to one of the small guest rooms.');
+  ACT.jorren = async () => {
+    const f = F();
+    if (f.jorrenDone) return say('jorren', pick(['Take good care of that key, Light-Bearer.', 'The guild master will tell you everything, once you deliver the letter.', 'We trust you, Light-Bearer.']));
+    if (!has('strongbox')) return say('jorren', 'I am expecting a delivery from Kraxenville.');
+    return jorrenTest();
+  };
+  USE.jorren = async (item) => { if (item !== 'strongbox' && !isKey(item)) return false; if (F().jorrenDone) return false; await jorrenTest(); return true; };
+  async function jorrenTest() {
+    const f = F();
+    await L('Are you Jorren? I heard that this is a delivery for you.');
+    await say('jorren', 'I am, thank you.');
+    G.take('strongbox'); G.sfx('door');
+    await nar('He stood up, placed his pipe down upon the table, then took the chest to one of the small guest rooms.');
+    await say('jorren', 'You have the key?');
+    await L('I do. Here it is.');
+    G.sfx('magic');
+    await nar('Luminara opened her satchel. Luminara stared at the key in disbelief. The key had changed shape. Previously, it had been round at the top with a jagged edge, but it had morphed into what appeared to be a square key with softer edges.');
+    G.take('guildKey', true); G.give('squareKey'); journalAdd('keyShape');
+    await nar('She handed the key to Jorren. He used it to unlock the chest and open it. Inside of it were metal pieces. All sorts of scrap pieces. It didn\'t seem to be of any value.');
+    await say('jorren', 'You have passed the test. Well done.');
+    await say('jorren', 'The simple test was that you delivered the chest safely without opening it. See, I left a hair in the side here so that if anyone opened it, then it would break, or fall out. I would know if someone had tampered with the chest.');
+    await nar('Luminara was surprised.');
+    if (f.tempted) await think("*I'm so glad I never gave in and opened it.*");
+    await say('jorren', 'Now, your next task is to deliver this letter to the guild master in Kraxenville.');
+    G.give('letter');
+    await think('*What test? What quest? Am I going to be asked to do something important?*');
+    await say('jorren', 'You will be notified of the quest once you return to the guild master. We trust you, Light-Bearer.');
+    await nar('Jorren closed the chest and locked it. He returned the magical key to Luminara.');
+    await say('jorren', "As this key nears magical objects it will change shape. I don't know all of its secrets, but I do know that it will be useful to you on your quest. Take good care of it. Once you've completed the quest, return the key to the guild master.");
+    await say('jorren', 'I wish you the best in your travels, Luminara. Have a nice day.');
+    await L('You, too. And thank you for the key.');
+    f.jorrenDone = true; journalAdd('jorren'); G.addXP(25);
+    await think('*A quest. How exciting!*');
+    if (!f.stewEaten) await think("And now, I'm starving. Something hot by the fire downstairs, I think.");
+  }
+
+  // ================================================================ THE STABLES: GUS
+  async function gusHello() {
+    const f = F(); if (f.gusMet) return; f.gusMet = true;
+    await say('gus', 'Well, hello there, Luminara!');
+    await nar('The stablemaster held a pitchfork in his hands as he shovelled hay for the horses. Augustus had a rough-looking beard and wore a white cotton tunic, a dirty brown leather apron, and a leather belt with hooks. His hands were calloused from years of hard labour.');
+    await L("It's good to see you again, Gus.");
+    await nar('His full name was Augustus, but formalities were unnecessary between the two of them. They had been friends since childhood. Augustus moved from Kraxenville when his parents began working at the stables in Lesterfield, but Luminara kept in touch with him throughout their youth.');
+    await nar('They used to play ball together, and a game called "touch", where one person would run while the other tried to tag them.');
+    journalAdd('gus');
+  }
+  ACT.gus = async () => {
+    const f = F();
+    if (f.morning) { if (f.bookBought) return stableEnd(); return say('gus', pick(['Morning, Luminara! The horses are rested and ready whenever you are.', 'Off to the market first? Aldric and Ronald will keep the wagons warm.'])); }
+    if (f.gusPaid) return say('gus', pick(["The horses are settled for the night. Off to the inn with you!", "Sleep well, Luminara. I'll see you in the morning."]));
+    await gusHello();
+    if (!delivered(G.S)) {
+      await L("We've a delivery to finish at the tavern first. We'll bring the horses over after.");
+      return say('gus', "I'll have the stalls ready for them.");
+    }
+    return stableHorses();
+  };
+  async function stableHorses() {
+    const f = F();
+    await G.fade(true, 600);
+    f.gusPaid = true; G.refresh();   // the horses and wagons are now in the yard
+    G.addNPC({ id: 'ronaldS', char: 'ronald', x: 40, y: 27, dir: 'right', name: 'Ronald', color: '#7a5a3a', voice: 0.7 });
+    G.addNPC({ id: 'aldricS', char: 'aldric', x: 40, y: 28, dir: 'right', name: 'Aldric', color: '#3a6a9a', voice: 1.05 });
+    await G.wait(200); await G.fade(false, 600);
+    await nar((f.lateSaid ? '' : 'It was late afternoon, and there was still time to spare. ') + 'The companions made their way to the Lesterfield Inn Stables to leave the horses overnight.');
+    await say('ronaldS', 'The horses have been fed and need only a place to stay for the night.');
+    await say('gus', 'Thanks for letting me know. Hey, I am sure you have heard about the new mysterious creatures that have spontaneously appeared in the Dark Forest. What have you seen while you have journeyed through there?');
+    await L("Well, there was, in fact, some creature that looked like a deer that was up on its hind legs and walking. I don't know what kind of creature it is, but it's not local to the area. Have you ever seen a creature like it?");
+    await say('gus', "That is peculiar. Rumours have it that these creatures have exited from a gateway. That's probably where it has come from.");
+    await L('Perhaps you are right, dear Gus. I know the ways of the Dark Forest, but this is a new mystery to me.');
+    await say('gus', "I'll see you tomorrow, then. That will be three silver coins, thank you.");
+    if (pay(30)) await nar('Luminara gave Augustus his coins and the crew departed from the stables. They headed next to the Lesterfield Inn.');
+    else { await say('gus', "Short? Pay me what you can, and the rest next time. I know you're good for it."); await nar('The crew departed from the stables, and headed next to the Lesterfield Inn.'); }
+    G.removeNPC('ronaldS'); G.removeNPC('aldricS');
+    G.refresh(); G.addXP(10);
+    finishQuest('delivery'); startQuest('inn');
+    G.music('dawn');
+    await nar('It was now early evening, and the companions were getting tired as daylight began to fade into night.');
+  }
+
+  // ================================================================ THE INN: GWENDOLYN
+  async function innArrive() {
+    const f = F(); if (!f.gusPaid || f.innIntro) return; f.innIntro = true;
+    G.sfx('creak');
+    await nar('Luminara, Aldric and Ronald wandered towards the Lesterfield Inn, with Luminara carrying her lantern. They strolled along the road and approached the wooden door to the Lesterfield Inn. As Luminara opened the door she heard a creaking sound.');
+    await nar('She crossed the room and over to the front bench. Aldric and Ronald were not too far behind her. They were chatting.');
+  }
+  async function gwenHello() {
+    const f = F(); if (f.gwenMet) return; f.gwenMet = true;
+    await nar('{friend} stood there beaming at the front bench, her smile grew from ear to ear. Luminara and {friend} were dear friends. They had first met during one of Luminara\'s earlier travels to Lesterfield. It was around that time that Luminara began working for the Kraxenville Guild.');
+    await nar('{friend} had a soft, kind-hearted personality that could not be forgotten. Luminara noticed how she would always play with her hair as she spoke. Her hair was as golden as the sun. It was long and incredibly smooth. Her eyes were blue like the ocean, and her smile was enchanting.');
+    await L('How are you, Gwen?');
+    G.emote('luminara', '♥'); G.emote('gwen', '♥');
+    await say('gwen', 'I am very well, and you?');
+    await L('I am fine. But there have been rumours of strange happenings in the Dark Forest. Have you heard of the magical gateway?');
+    await say('gwen', 'Of course I have. It has been all over town since yesterday. I would love to go on an adventure with you sometime to explore the forest, because you know how much I enjoy mysteries and magic. We could find if this gateway is genuinely real.');
+    await say('gwen', 'Were there many travellers on the road?');
+    await L("Not that I saw. Just us and perhaps another carriage along the way. We can definitely explore the forest together one day, but first I need to bring the wagons to the Merchants' Guild in Kraxenville.");
+    journalAdd('gwen');
+  }
+  ACT.gwen = async () => {
+    const f = F();
+    if (f.gwenBye) return say('gwen', pick(['Safe travels, Luminara!', "Don't forget our adventure!"]));
+    if (f.morning) return gwenGoodbye();
+    if (f.innBooked) {
+      if (f.guideRead && !f.dinnerEaten) return dinner();
+      if (f.dinnerEaten) return say('gwen', pick(['Sleep well, Luminara.', "Is your room comfortable? The books on that shelf have been there for years. Nobody else ever reads them."]));
+      return say('gwen', "Settle in and have a good read. I'll keep the kitchen open for you.");
+    }
+    await gwenHello();
+    if (!f.gusPaid) { await L("I'll see to the horses first. Gus will have them for the night."); return say('gwen', "Then come back after, and I'll have a room ready for you."); }
+    await say('gwen', 'Would you like to book a night here? I assume that is why you have come.');
+    await L('Yes, we will. Just one night, as we have to return to the Kraxenville Guild by midday.');
+    await say('gwen', 'That will be one silver coin, thank you.');
+    await nar('Luminara opened her coin purse and looked for a silver coin to give to {friend}.');
+    if (pay(10)) await L('Here. One silver coin.');
+    else await say('gwen', "Oh, Luminara, put your purse away. You can pay me next time.");
+    f.innBooked = true;
+    await nar('{friend} led her to the guest room.');
+    await G.fade(true, 500); G.loadMap('lroom', 'door'); await G.wait(150); await G.fade(false, 500);
+    await settleIn();
+  };
+  async function settleIn() {
+    const f = F(); if (f.lanternOnTable || f.settled) return; f.settled = true;
+    G.addNPC({ id: 'gwenR', char: 'friend', x: 6, y: 6, dir: 'up', name: 'Gwendolyn', nameFn: true, color: '#3a7ad8', voice: 1.3 });
+    await say('gwenR', 'Here is your lovely room.');
+    await nar('Luminara entered. There was a small table off in the corner. She walked over to it and placed her lantern down.');
+    G.take('lanternLit', true); f.lanternOnTable = true; G.refresh();
+    await nar('There was a small library of old books on a shelf in the room. As Luminara was an avid reader, she was keen to look at what had been placed there.');
+    await say('gwenR', 'Enjoy your stay. Is there anything you need from me while I am here?');
+    await L(f.stewEaten ? "Nothing for the moment, thank you, but I will have a hot meal later in the evening. Perhaps I'll order something light, as I've eaten recently." : 'Nothing for the moment, thank you, but I will have a hot meal later in the evening.');
+    await say('gwenR', "Anything for you, Luminara. I'll make sure the kitchen is still open for when you are ready to eat.");
+    await nar('{friend} returned to her post down the stairs and served other guests.');
+    G.removeNPC('gwenR');
+  }
+  async function dinner() {
+    const f = F();
+    await say('gwen', f.stewEaten ? 'Something light, as promised!' : "You must be starving. Sit yourself down!");
+    G.sfx('munch');
+    await nar(f.stewEaten ? '{friend} brought her a bowl of soup and a slice of warm bread. She ate.' : '{friend} brought her a hot bowl of stew and a slice of warm bread. She ate.');
+    f.dinnerEaten = true; G.S.hearts = G.S.maxHearts; G.hud();
+    await think('Now back to my room to read some more. I do love to learn.');
+  }
+  ACT.innGuest = async () => say('guest1', pick(['The stew here is lovely, but the company is better. {friend} knows everyone!', 'Are you the Light-Bearer? My cousin says you know every path in the Dark Forest.']));
+
+  // ================================================================ YOUR ROOM: BOOKS, THE BOOK OF AETHERYON, KALORA'S MAP
+  ACT.bookshelf = async () => {
+    const f = F();
+    if (f.slept && !f.bookShelved) return f.mapFound ? think('The Book of Aetheryon belongs back here, once the map is back inside it.') : think('Oh! I forgot to put The Book of Aetheryon back on the shelf. It is still on the table.');
+    const opts = [['Masters of the Dragons', readDragons], ['Needlepoint and Embroidery', readNeedle], ['Survival Guide to the Dark Forest', readGuide]];
+    if (f.dinnerEaten && !f.aethRead) opts.push(['The Book of Aetheryon, Part I', readAeth]);
+    const c = await G.choice('luminara', '*A small library of old books. Which shall I read?*', [...opts.map(o => o[0]), 'None for now']);
+    if (c < opts.length) await opts[c][1]();
+  };
+  function goodReadCheck() { const f = F(); startQuest('goodRead'); if (f.readDragons && f.readNeedle && f.guideRead) finishQuest('goodRead'); }
+  async function readDragons() {
+    const f = F();
+    await nar('One of the books read: Masters of the Dragons. It sounded quite whimsical, and she wondered if it was a fictional novel.');
+    if (!f.readDragons) {
+      await nar('It told of dragon masters in the mountains of Vosmos, who could calm a dragon with a quiet word and a steady hand.');
+      f.readDragons = true; journalAdd('bookDragons'); goodReadCheck();
+    }
+  }
+  async function readNeedle() {
+    const f = F();
+    await nar('She selected another book: Needlepoint and Embroidery. It did not interest her very much…');
+    if (!f.readNeedle) {
+      await nar('…but one page made her stop: a pattern of little leaves, just like the embroidery her mother had stitched along the hood of her cloak.');
+      G.emote('luminara', '♥');
+      f.readNeedle = true; journalAdd('bookNeedle'); goodReadCheck();
+    }
+  }
+  async function readGuide() {
+    const f = F();
+    if (f.guideRead) return nar('Survival Guide to the Dark Forest. She had learned much from it already.');
+    await nar('She found another book: Survival Guide to the Dark Forest. That seemed more her kind of book.');
+    await nar('She sat in a chair and began reading…');
+    await G.fade(true, 900); await G.wait(500); await G.fade(false, 900);
+    await nar('It had been many hours since she began reading the Survival Guide. It was dinner time, so she closed the heavy book and placed it back on the shelf. She had learned much about surviving in the Dark Forest. She hoped she would be prepared for anything coming her way.');
+    f.guideRead = true; journalAdd('bookGuide'); G.addXP(10); goodReadCheck();
+    await think('Dinner time. Downstairs, then.');
+  }
+  async function readAeth() {
+    const f = F();
+    await nar('She opened a book: The Book of Aetheryon, Part I. She turned the first few pages, which were stained and worn. As it was darker now, Luminara used her lantern to see. The title of the first chapter read: The Essence of Aetheryon. She continued reading…');
+    G.music('wonder');
+    await nar('The Book of Aetheryon explained the mythology and religion of Aetheryon. Aetheryon was spoken of throughout the lands but never seen. He was the great spirit who was known to be the bringer of life. Many claimed he was a spirit who took the form of a mighty black dragon who resided in the high heavens.');
+    await nar('There were other stories that were spoken about Aetheryon, saying that he was once everything, and everything was once Aetheryon. It was said he divided himself to form the first being and, from there, created all that exists in the realm.');
+    await nar("Luminara didn't believe any of the legends but still enjoyed a good read, so she continued turning the pages.");
+    f.aethRead = true; G.refresh(); journalAdd('aetheryon'); G.addXP(5);
+    G.music('dawn');
+    await think("It's late. Time for bed.");
+  }
+  ACT.innBed = async () => {
+    const f = F();
+    if (!f.innBooked) return nar('A soft, clean bed.');
+    if (f.morning) return nar('The bed is neatly made. Time to start the day.');
+    if (!f.slept) {
+      if (!f.guideRead) return think("It's still early. I'd love to read something first.");
+      if (!f.dinnerEaten) return think("Not before dinner! Gwen's keeping the kitchen open for me.");
+      if (!f.aethRead) return think("Just a little more reading first. I do love to learn.");
+      return sleepNight();
+    }
+    if (has('kaloraMap') || has('mapPaper')) return think("That map isn't mine to take. It belongs back in the book.");
+    if (!f.mapFound) return think('I forgot to put The Book of Aetheryon back on the shelf. It is still on the table.');
+    if (!f.mapCopied) return think("I'd love a copy of that map before I go back to sleep.");
+    if (!f.bookShelved) return think('First, the book goes back on the shelf, where it belongs.');
+    return sleepMorning();
+  };
+  async function sleepNight() {
+    const f = F();
+    await nar('When she had finished reading the chapter, she closed the book, lay in bed, and fell fast asleep.');
+    await G.fade(true, 1200); G.music('wonder');
+    f.slept = true; G.loadMap('lroom', 'bed'); G.refresh();
+    await G.wait(900); await G.fade(false, 1200);
+    await nar('In the middle of the night, Luminara awoke and hopped out of bed. She had forgotten to put The Book of Aetheryon back on the shelf.');
+  }
+  async function sleepMorning() {
+    const f = F();
+    await nar('She placed the copied map in her satchel, returned to bed, and slept until morning.');
+    await G.fade(true, 1400); G.music('dawn');
+    f.morning = true; f.playerSprite = 'luminaraTangled'; G.loadMap('lroom', 'bed'); G.refresh(); G.hud();
+    G.sfx('tweet'); await G.wait(800); await G.fade(false, 1400);
+    await nar("It was early morning, and Luminara's hair was knotted and tangled.");
+    await think('Oh dear. I can\'t go anywhere looking like this!');
+  }
+  ACT.aethBook = async () => {
+    const f = F();
+    if (!f.slept) return nar('The Book of Aetheryon, Part I. Stained and worn.');
+    if (!f.mapFound) {
+      await nar('She went to grab it, but there was a piece of paper between the middle pages. She wondered what was written on it, so she opened the bookmarked pages and held the paper in her hand.');
+      await nar('It was a map. The map had a signature at the bottom. It appeared to be Kalora.');
+      G.give('kaloraMap'); f.mapFound = true;
+      await think('*Who was Kalora? Why would someone hide a map in this book? Perhaps it leads somewhere magical. Maybe they accidentally left it behind. Who knows?*');
+      await nar('The map led into the Dark Forest, where travellers rarely ventured. Although she was tired, Luminara wanted to discover what it revealed. She decided she would take a copy of the map and leave the original in the book.');
+      journalAdd('kalora');
+      return;
+    }
+    if (!f.mapCopied) return think('First, a copy of the map. There are letter-writing tools and paper on the table.');
+    if (!f.mapReturned) { if (has('kaloraMap')) return returnMap(); return think('The map goes back between the middle pages.'); }
+    if (!f.bookShelved) {
+      await nar('She placed the book back on the shelf.');
+      f.bookShelved = true; G.refresh(); G.addXP(10);
+      return think('Now, back to bed.');
+    }
+  };
+  USE.aethBook = async (item) => { if (item !== 'kaloraMap' && item !== 'mapPaper') return false; if (!F().mapCopied) { await think('First, a copy of the map.'); return true; } await returnMap(); return true; };
+  async function returnMap() {
+    const f = F();
+    G.take('kaloraMap', true); G.take('mapPaper', true);
+    await nar('When she had finished, she returned the map to the book.');
+    f.mapReturned = true;
+    await think('And now the book goes back on the shelf.');
+  }
+  ACT.roomTable = async () => {
+    const f = F();
+    if (f.mapFound && !f.mapCopied && !has('paper') && !has('mapPaper')) {
+      await nar('There were letter-writing tools and paper on the table in her room, so she could draw a copy of the map to bring with her.');
+      G.give('paper'); G.refresh(); return;
+    }
+    await nar(f.slept && !f.morning ? 'Letter-writing tools, and the lantern glowing softly.' : 'A small table in the corner, with letter-writing tools and paper.');
+  };
+  ACT.roomLantern = async () => {
+    const f = F();
+    if (f.morning) { f.lanternOnTable = false; G.give('lanternLit', true); G.refresh(); G.sfx('pick'); return think('My lantern. I never go anywhere without it.'); }
+    if (f.mapFound && !f.mapCopied) return think('If I held the map up to the glass, the light would shine right through it…');
+    return nar('Your lantern, glowing softly on the table.');
+  };
+  async function traceMap() {
+    const f = F();
+    G.take('kaloraMap', true); G.take('paper', true); G.take('mapPaper', true);
+    G.sfx('swish');
+    await nar('She held the original map against the glass of her lantern and carefully drew the path she needed to take to reach the destination.');
+    G.give('mapCopy'); G.give('kaloraMap', true); f.mapCopied = true; G.refresh(); G.addXP(15);
+  }
+  USE.roomLantern = async (item) => {
+    if (item === 'mapPaper') { await traceMap(); return true; }
+    if (item === 'kaloraMap') { if (has('paper')) { await traceMap(); return true; } await think('The light shines through the old paper. With a fresh sheet over it, I could trace the path.'); return true; }
+    if (item === 'paper') { await think(has('kaloraMap') ? 'The map goes behind the paper, against the glass.' : 'Nothing to trace yet.'); return true; }
+    return false;
+  };
+  USE.roomTable = async (item) => USE.roomLantern(item);
+  COMBOS['kaloraMap+paper'] = async () => { G.take('kaloraMap', true); G.take('paper', true); G.sfx('combine'); G.give('mapPaper', true); G.notice('Laid the paper over the <b>map</b>', 'kaloraMap', { kind: 'item', desc: ITEMS.mapPaper.desc }); await think("In this dim light, I can't see the lines through the paper. I need light behind it."); };
+  SELF.kaloraMap = async () => think('The path winds deep into the Dark Forest. And that signature: Kalora.');
+  SELF.mapCopy = async () => think('My copy of the hidden map. It leads into the Dark Forest, where travellers rarely venture.');
+  SELF.comb = async () => {
+    const f = F();
+    if (!f.morning || f.hairBraided) return think('My hair is neatly braided.');
+    await nar('She took a comb from her satchel. She always came prepared. She spent some time braiding her hair.');
+    f.hairBraided = true; delete f.playerSprite; G.hud(); G.sfx('swish');
+    if (f.lanternOnTable) await think("Much better. Now, my lantern, and I'm ready.");
+  };
+  SELF.letter = async () => think('Sealed with red wax, for Guild Master Henry. I mustn\'t open it.');
+  SELF.plumJam = async () => think("I'll save it for later. Plum jam makes any supper better.");
+  async function gwenGoodbye() {
+    const f = F();
+    await nar('After having something quick to eat, she made sure to say goodbye to her friend.');
+    G.sfx('munch');
+    await L('Thank you for everything, Gwen.');
+    await say('gwen', "Come back soon. And don't you forget: one day, an adventure in the forest, you and me!");
+    G.emote('luminara', '♥'); G.emote('gwen', '♥');
+    await nar('She gave {friend} a warm hug.');
+    f.gwenBye = true; G.S.hearts = G.S.maxHearts; G.hud();
+    finishQuest('inn');
+    await think("I'll go straight to the stables after the market, to meet Aldric and Ronald and bring the wagons home.");
+  }
+
+  // ================================================================ MARKET MORNING
+  async function marketMorning() {
+    const f = F(); if (!f.morning || f.marketIntro) return; f.marketIntro = true;
+    f.playerSprite = 'luminaraHood'; G.hud();
+    await nar("Luminara stepped outside the warm and cosy inn into the brisk air. She pulled her cloak's hood over her head and put on her woollen gloves. She strolled through the crowded street, walking beneath the overhanging buildings. The path was laid with smooth, light-grey cobblestone.");
+    G.sfx('tweet');
+    await nar('There were young children running around the market square, and the families who lived in Lesterfield were out and about, enjoying the beautiful morning. There were birds flying overhead and sounds of music being played by the local musicians.');
+    G.sfx('lute');
+    await nar('She heard the music and listened to the lyrics. They sang songs about the ancient spirits, the dragons, and something about Aetheryon, which she had read about the previous night.');
+    startQuest('market');
+  }
+  const VERSES = [
+    ['musicA', 'verse1', '♪ Before the hills, before the sea, before the first leaf on the first tree, there was Aetheryon, and all was he… ♪'],
+    ['musicB', 'verse2', '♪ He split himself, the old tales say, to light the night and wake the day; the ancient spirits found their way… ♪'],
+    ['musicC', 'verse3', '♪ High in the heavens, black of wing, the mighty dragon, spirit king. So sing, Lesterfield, sing! ♪'],
+  ];
+  ACT.musician = async (t) => {
+    const f = F(), v = VERSES.find(v => v[0] === t.id); if (!v) return;
+    G.sfx('lute'); startQuest('song');
+    await say(v[0], v[2]);
+    if (!f[v[1]]) {
+      f[v[1]] = true; G.addXP(3, true);
+      const n = VERSES.filter(v => f[v[1]]).length;
+      if (n === 3) { journalAdd('songAeth'); finishQuest('song'); await think('The whole song of Aetheryon! Just like the book said: once everything, and everything was once Aetheryon.'); }
+      else await think(n === 1 ? 'A verse about Aetheryon! The other musicians must sing the rest.' : 'Another verse. One more to go.');
+    }
+  };
+  ACT.lkids = async (t) => say(t.id, pick(["Tag! You're it! We're playing touch!", "You can't catch me!", 'Bea always wins at touch. It isn\'t fair!']));
+  ACT.trinketStall = async () => {
+    const f = F();
+    if (!f.helenaMet) return trinketScene();
+    await say('trinket', pick(['Necklaces, bracelets, luminous rocks! Something with meaning, perhaps?', 'That blue stone you wear, a family piece? It is beautiful.']));
+  };
+  let trinketBusy = false;
+  async function trinketScene() {
+    const f = F(); if (f.helenaMet || trinketBusy) return; trinketBusy = true;
+    await nar('She continued walking until she saw a stall that sold little treasures, such as necklaces, bracelets, and luminous rocks. As Luminara was a practical woman, she didn\'t ever see the need to buy jewellery unless they had a purpose.');
+    await nar('She only ever wore a blue stone necklace, which was a keepsake from her mother. She was searching for something worth spending her money on, something that might hold special meaning for her. Perhaps something magical.');
+    journalAdd('necklace');
+    const p = G.player, h = G.addNPC({ id: 'helenaM', char: 'helena', x: Math.round(p.x / 16) + 2, y: Math.round(p.y / 16) + 2, dir: 'up', name: 'Helena', color: '#2a6a4e', voice: 1.25 });
+    G.face('luminara', 'up');
+    await G.walk('helenaM', p.x / 16 - 0.5, p.y / 16 + 0.6, 110);
+    G.sfx('pop'); G.emote('luminara', '!');
+    await nar('As she looked at the stones, a woman by the name of Helena came rushing over to Luminara and gave her a great big hug from behind, startling her. Luminara spun around.');
+    G.face('luminara', 'down'); G.face('helenaM', 'up');
+    await L('Why, hello there, Helena.');
+    await say('helenaM', 'Hello. Did I scare you?');
+    await nar('Helena chuckled.');
+    await L('Yes, you did, a little. How are you this morning?');
+    await say('helenaM', 'Excellent! Hey, I met this lady who tells your fortune. She\'s over here. Come and see. Maybe you can have your fortune read. She does palm readings, tea-leaf readings, and stone readings.');
+    f.helenaMet = true; G.refresh(); startQuest('beatrice');
+    if (f.beatriceDone) {
+      await L("I've already had my cards read this morning! A man who will lead me through a dangerous place, she said.");
+      await say('helenaM', 'How exciting! And a little bit spooky.');
+      G.removeNPC('helenaM'); G.setParty(helenaParty()); return;
+    }
+    const c = await G.choice('luminara', '*Have your fortune read?*', ["I'm not really a believer in all those things, but okay, let's see what she has to say.", 'Maybe a little later, Helena.']);
+    G.removeNPC('helenaM'); G.setParty(helenaParty());
+    if (c === 0) { await nar('She followed Helena to see Madame Beatrice.'); await G.walk('luminara', 28, 19, 80); G.face('luminara', 'up'); await fortune(); }
+    else await say('helena', "She's at the stall with the purple awning, whenever you're ready!");
+  }
+  const helenaParty = () => [{ id: 'helena', char: 'helena', kind: 'human', name: 'Helena', color: '#2a6a4e', voice: 1.25, gap: 22 }];
+  ACT.helena = async () => say('helenaL', pick(['So many books! I could stay here all morning.', 'Look at this one: The Hedgehog Who Wanted Wings. Ha!']));
+  ACT.beatrice = async () => { if (F().beatriceDone) return say('beatrice', pick(['The cards have spoken, dear.', 'Keep an eye out for that man, Light-Bearer.'])); await fortune(); };
+  async function fortune() {
+    const f = F(), withHelena = !!G.followers.find(x => x.id === 'helena');
+    await nar('She approached the stall where the old woman was sitting. Madame Beatrice had a cloth draped over the table in front of her and a deck of cards beside her. She had a black crow perched on her shoulder. She was adorned with silver jewellery: necklaces, bracelets, and earrings. A strong scent of floral perfume came from the stall.');
+    G.sfx('caw');
+    if (withHelena) await say('helena', 'This is my friend Luminara. She would like to have her fortune read today.');
+    await nar('The old woman studied Luminara with interest. She scanned her, and spoke with a crackled voice.');
+    await say('beatrice', 'You are Luminara, the Light-Bearer?');
+    await L("Yes, that's me.");
+    await say('beatrice', 'And you would like me to tell you your fortune? Would you prefer the cards or a palm reading?');
+    const c = await G.choice('luminara', '*Luminara thought for a moment.*', ['I would like the cards, please.', 'Not today, thank you.']);
+    if (c !== 0) return say('beatrice', 'The cards will wait for you, dear. They always do.');
+    startQuest('beatrice');
+    await say('beatrice', 'That will be one silver coin.');
+    await nar(withHelena ? "That seemed to be quite expensive, but Helena had insisted, and Luminara's curiosity got the better of her." : "That seemed to be quite expensive, but Luminara's curiosity got the better of her.");
+    if (!pay(10)) await say('beatrice', 'Your purse is light, dear. Never mind. The crow likes you.');
+    G.sfx('swish');
+    await nar('So the old woman picked up her deck of cards and began shuffling them swiftly. She placed three cards on the mat in front of her, with the deck beside her.');
+    await say('beatrice', 'Now, there are three readings here. One will tell your past, another your present, and the other your future.');
+    await nar('Madame Beatrice flipped over the cards to reveal what was on them. She then examined the cards closely.');
+    await say('beatrice', 'Hmmm. Let me see here.');
+    await nar('Luminara waited patiently as the woman took her time reading the cards.');
+    await say('beatrice', 'Ah yes, of course! You have a relative who passed away, and they were very close to you. I see your present is… very positive, and it seems you are eager and busy getting things done. And lastly, your future.');
+    await nar('She paused for a moment and took her time before continuing.');
+    G.sfx('caw');
+    await say('beatrice', 'You will meet a man, and he will lead you through a dangerous place. Keep an eye out for this man, and when you meet him, make sure you are prepared for wherever he takes you.');
+    await nar("The reading seemed very general for her past and present readings but was oddly specific for the future reading. Luminara knew many men and often ventured into dark and mysterious places, such as the Dark Forest, so the reading wasn't entirely inaccurate. Even so, she remained sceptical. She thanked Madame Beatrice for her time and walked onward.");
+    f.beatriceDone = true; journalAdd('fortune'); finishQuest('beatrice');
+  }
+  ACT.jamStall = async () => {
+    const f = F();
+    if (f.jamBought) return say('jamseller', pick(['Enjoy that plum jam, love!', "Blackberry's back next week, if you're passing."]));
+    await nar('There was a stall that sold jams and conserves. They had beeswax covering the glass jars.');
+    startQuest('jam');
+    const c = await G.choice('luminara', '*Jars of every colour.*', ['Have you any blackberry jam?', 'Just looking, thank you.']);
+    if (c !== 0) return;
+    await say('jamseller', "Sold out, I'm afraid! The blackberry always goes first.");
+    await L("Then plum, please. It's my second favourite.");
+    await say('jamseller', 'Three copper, love.');
+    if (!pay(3)) await say('jamseller', "Oh, take it. You can owe me next time you're through.");
+    G.give('plumJam'); f.jamBought = true;
+    await nar('She purchased a jar and carried it along with her lantern.');
+    finishQuest('jam');
+  };
+
+  // ================================================================ THE ENCHANTED LIBRARY
+  async function libNotice() {
+    const f = F(); if (f.libNoticed || !f.helenaMet) return; f.libNoticed = true; G.refresh();
+    await nar('When they were finished browsing, they began retracing their steps. Luminara noticed a second-hand bookshop she had walked past and missed. She drew closer to the bookshop.');
+    await nar('It said on the sign: The Enchanted Library.');
+  }
+  ACT.libDoor = async () => {
+    const f = F();
+    if (!f.morning || !f.helenaMet) return nar('A dusty shop window, piled high with old books.');
+    if (!f.libNoticed) await libNotice();
+    return G.go('library', 'door');
+  };
+  async function libraryIn() {
+    const f = F(); if (f.libVisited) return; f.libVisited = true;
+    await nar("She went through the books, one after the other. She couldn't find one that interested her.");
+  }
+  ACT.libShelf = async () => nar(pick(['Second-hand books, one after the other. Nothing catches her eye.', 'A Field Guide to Wockville Mushrooms. Hmm, maybe not.', 'Poems about the sea, by somebody who had clearly never seen it.']));
+  ACT.bookkeeper = async () => {
+    const f = F();
+    if (!f.libTalk) {
+      f.libTalk = true;
+      await say('bookkeeper', 'Luminara, I have heard all about you from Jorren. I am glad you have come to pay a visit here. How are you?');
+      await L('I am well, and you?');
+      await say('bookkeeper', "I'm fine. Have you met with Jorren recently? I heard he has a quest for you.");
+      await L('I have. I am still unsure what the quest is about, though.');
+      await say('bookkeeper', "It's a journey into the Dark Forest, I have heard. Here, I have something to offer you, if you are looking for a unique book. I was given this book from a merchant a few days ago. I understand you are a trustworthy and responsible person, so I think this book might have a safe, new home.");
+      await say('bookkeeper', 'The previous owner was travelling south from Vosmos. She said she required coin to travel west through the Dark Forest. I purchased the book from her and she went on her way without saying a word. I cannot seem to open this book, as I have not the key.');
+      return;
+    }
+    if (!f.bookOpened) return say('bookkeeper', 'Such a shame. A book nobody can open is a book nobody can read.');
+    if (!f.bookBought) return buyBook();
+    return say('bookkeeper', pick(['Look after that book. It was meant for you.', 'And remember: show that key to no one!']));
+  };
+  ACT.lockedBook = async () => {
+    const f = F();
+    if (f.bookOpened) return nar('The little leather book, unlocked. A cross with a soft sky-blue agate stone at its centre, surrounded by a green wreath.');
+    await nar('A small leather-bound book with a lock. The bookkeeper cannot open it.');
+    if (!f.libTalk) return ACT.bookkeeper();
+  };
+  USE.lockedBook = async (item) => { if (!isKey(item)) return false; await openBook(); return true; };
+  USE.bookkeeper = USE.lockedBook;
+  async function openBook() {
+    const f = F(); if (f.bookOpened) return;
+    if (!f.libTalk) { f.libTalk = true; await say('bookkeeper', "Ah, Luminara! Jorren told me all about you. This book came from a merchant travelling south from Vosmos. I cannot open it, as I have not the key."); }
+    await L('I have a key, here, let me see if I can open it.');
+    G.sfx('magic');
+    await nar('She took the magical key from her satchel. As the key neared the lock, it changed shape once more and unlocked the sacred book.');
+    G.take(KEY(), true); G.give('leafKey');
+    await say('bookkeeper', 'Look at that! Where did you find a magical key like that? Make sure not to show anyone this key! This book has been waiting for someone special to come and read it. I see the book was meant for you.');
+    await nar('The book appeared to be smaller in size. It was leather-bound. The symbol in the middle was a cross with a soft sky-blue agate stone at its centre. It was surrounded by a green wreath.');
+    f.bookOpened = true; journalAdd('agateBook');
+    if (G.npc('helenaL')) {
+      await nar('Helena had been busy reading the book covers in one of the piles over near the shopfront window. She overheard the conversation and came over to listen.');
+      await G.walk('helenaL', 9, 5, 70);
+      await say('helenaL', 'What is this I hear about a magical key? Please, let me see.');
+      await nar("Helena's eyes opened wide with eager excitement. Luminara showed her the key in her hand and explained how it had been used to open the strongbox the previous day.");
+      await say('helenaL', 'What an incredible find! You are a lucky woman to have such a prized possession.');
+      await L('Thank you very much.');
+    }
+    G.refresh(); G.addXP(15);
+    await say('bookkeeper', "It's yours for one silver coin, if you would like it.");
+  }
+  async function buyBook() {
+    const f = F();
+    const c = await G.choice('luminara', '*The little leather book with the sky-blue agate.*', ['Buy the book (1 silver)', 'Not just yet']);
+    if (c !== 0) return say('bookkeeper', "Take your time. It isn't going anywhere without you.");
+    if (!pay(10)) await say('bookkeeper', 'Keep your coins. The book chose you, not your purse.');
+    f.bookBought = true; G.refresh();
+    await nar('Luminara then purchased the book, not knowing what was inside, and carried it with her lantern. She tried to fit it into her satchel, but there wasn\'t enough room. As her hands were quite full, she asked her friend to help carry the book to the stables with her.');
+    if (f.helenaMet) { await L('Helena, would you carry it for me, as far as the stables?'); await say('helenaL', 'I would be honoured!'); }
+    G.removeNPC('helenaL');
+    G.addXP(10);
+  }
+
+  // ================================================================ THE END OF CHAPTER TWO: THE STABLES
+  let ending = false;
+  async function stableEnd() {
+    const f = F(); if (f.ch2Done || !f.bookBought || ending) return; ending = true;
+    await nar('Luminara and Helena arrived at the stables.');
+    await say('gus', 'Morning, Luminara! The horses are rested and ready.');
+    await say('aldricY', "There you are! Ready to head home?");
+    await say('ronaldY', 'I doubt we will make it by midday.');
+    await say('aldricY', 'We will if we leave now.');
+    f.ch2Done = true; G.S.chapterDone = Math.max(G.S.chapterDone || 0, 2); delete f.playerSprite;
+    finishQuest('market'); G.setParty([]);
+    await G.fade(true, 1200);
+    await nar('End of Chapter Two', { big: true });
+    G.save();
+    await G.chapterSummary(STORY.summaryHTML(G.S, 2));
+    const next = STORY.nextChapter(2);
+    if (next) { G.S.chapter = 3; G.save(); await nar('Next: Chapter Three — The Quest', { big: true }); }
+    else await nar('Next: Chapter Three — The Quest\n(coming soon)', { big: true });
+    G.showCredits([
+      '#Luminara the Light-Bearer', 'Chapter Two', '', '',
+      '#Story & World', 'Lisa', '', '',
+      '#Made with love by', 'Dad', '', '',
+      '#Starring', 'Luminara, the Light-Bearer', 'Aldric & Ronald', 'Lorden of the Lesterfield Tavern', 'Jorren', 'Augustus "Gus", the stablemaster', 'Gwendolyn of the Lesterfield Inn', 'Helena', 'Madame Beatrice (and her crow)', 'The bookkeeper of the Enchanted Library', 'The musicians of Lesterfield', 'a lumina, two owls,', 'and something walking upright…', '', '',
+      `#Your journey`, `Level ${G.S.lvl} · ${G.S.xp} experience`, '', '',
+      '#Played by', G.S.playerName || '', '', '', '#To be continued…', 'Chapter Three: The Quest', '', '', '',
+    ]);
+  }
+
   // ================================================================ GATES, ARRIVALS, GOALS
   const GATES = {
     toBog: () => F().lanternLit ? true : "It's getting too dark to see the path. I should light my lantern first.",
-    toLesterfield: () => {
-      if (!F().sunShower) return 'The trail goes on through the trees.';
-      F().reachedLesterfield = true;
-      return 'Lesterfield lies just beyond the trees. (The rest of Chapter Two is still being written!)';
+    toLesterfield: () => F().sunShower ? true : 'The trail goes on through the trees.',
+    lesterNorth: () => F().morning ? "The road home goes north through the Dark Forest, but the wagons are at the stables. I'll meet Aldric and Ronald there." : "We've only just arrived. The road home is for tomorrow.",
+    lesterWest: () => 'The road west leads on to Wockville. We head home to Kraxenville tomorrow.',
+    innStairs: () => F().innBooked ? true : (F().gwenMet ? "I haven't booked a room yet." : 'The guest rooms are upstairs. I should talk to whoever looks after the inn.'),
+    innDoor: () => {
+      const f = F();
+      if (f.innBooked && !f.morning) return f.slept ? 'Everyone is asleep.' : "It's getting late, and I have a room upstairs. I'll stay in tonight.";
+      if (f.morning && !f.gwenBye) return "I can't leave without saying goodbye to Gwen.";
+      return true;
+    },
+    roomDoor: () => {
+      const f = F();
+      if (f.slept && !f.morning) return f.bookShelved ? "Everyone is asleep. I'll go back to bed." : 'Everyone is asleep. I should put that book back first.';
+      if (f.morning && !f.hairBraided) return "My hair is knotted and tangled! I can't go out like this.";
+      if (f.morning && f.lanternOnTable) return "I mustn't forget my lantern.";
+      return true;
     },
   };
   const onEnter = {
@@ -3363,10 +4368,17 @@ const STORY = (() => {
       if (!f.ch2Intro) await forestIntro();
       if (f.wispSeen && !f.wispFaded) { const [x, y] = WISP_SPOTS[((f.wispTries || 0) + WISP_SPOTS.length - 1) % WISP_SPOTS.length]; spawnWisp(x, y); }
     },
-    forest_bog: async () => { if (!(G.S.party && G.S.party.length)) G.setParty(party()); await bogArrive(); },
+    forest_bog: async () => { if (!F().lArrived && !(G.S.party && G.S.party.length)) G.setParty(party()); await bogArrive(); },
+    lesterfield: async () => { if (!F().lArrived) await arriveLesterfield(); if (F().morning) await marketMorning(); },
+    ltavern: tavernIntro,
+    lcellar: cellarIntro,
+    jroom: upstairs,
+    linn: innArrive,
+    lroom: settleIn,
+    library: libraryIn,
   };
   async function mistEdge() { if (!F().trailFound) await think("The mist is too thick. I can't see where the path goes from here."); }
-  const ZONES = { wheelStop, luminaWisp: wispAppears, awoo, sunShower, mistEdge };
+  const ZONES = { wheelStop, luminaWisp: wispAppears, awoo, sunShower, mistEdge, trinketHug: trinketScene, libNotice, stableEnd };
 
   function goal() {
     const f = F();
@@ -3380,14 +4392,43 @@ const STORY = (() => {
     if (!f.bogIntro) return ['Follow the path south through the Dark Forest', 'forest_path', 14, 47];
     if (!f.trailFound) return ['Find the way through the mist', 'forest_bog', 12, 18];
     if (!f.reachedLesterfield) return ['Follow the trail to Lesterfield', 'forest_bog', 15, 43];
-    return ['Chapter Two continues soon…', null];
+    // Lesterfield
+    if (!f.cellarDone) return !f.tavIntro ? ['Take the barrels into the Lesterfield Tavern', 'ltavern', 9, 6] : ['Take the barrels down to the tavern cellar', 'lcellar', 5, 6];
+    if (!f.jorrenDone) return ['Take the strongbox up to Jorren', 'jroom', 4, 4];
+    if (!f.stewEaten && !f.gusPaid) return ['Have a hearty meal by the fire', 'ltavern', 4, 7];
+    if (!f.gusPaid) return ['Take the horses to Gus at the stables', 'lesterfield', 43, 28];
+    // the inn
+    if (!f.innBooked) return ['Book a night at the inn with {friend}', 'linn', 9, 5];
+    if (!f.guideRead) return ['Find something good to read in your room', 'lroom', 6, 4];
+    if (!f.dinnerEaten) return ['Go down to dinner', 'linn', 9, 5];
+    if (!f.aethRead) return ['Read a little more before bed', 'lroom', 6, 4];
+    if (!f.slept) return ['Get some sleep', 'lroom', 2, 5];
+    if (!f.mapFound) return ['Put The Book of Aetheryon back on the shelf', 'lroom', 9, 5];
+    if (!f.mapCopied) return ['Make a copy of the hidden map', 'lroom', 9, 5];
+    if (!f.mapReturned) return ['Put the map back in the book', 'lroom', 9, 5];
+    if (!f.bookShelved) return ['Put the book back on the shelf', 'lroom', 9, 5];
+    if (!f.morning) return ['Back to bed until morning', 'lroom', 2, 5];
+    if (!f.hairBraided) return ['Do something about your hair', null];
+    if (f.lanternOnTable) return ['Take your lantern', 'lroom', 9, 5];
+    if (!f.gwenBye) return ['Say goodbye to {friend}', 'linn', 9, 5];
+    // market morning
+    if (!f.helenaMet) return ['Browse the market stalls', 'lesterfield', 16, 19];
+    if (!f.libVisited) return ['Retrace your steps through town', 'lesterfield', 33, 19];
+    if (!f.bookOpened) return ['Try to open the locked book', 'library', 7, 5];
+    if (!f.bookBought) return ['Buy the book from the bookkeeper', 'library', 7, 5];
+    if (!f.ch2Done) return ['Meet Aldric and Ronald at the stables', 'lesterfield', 42, 27];
+    return ['Chapter Two complete! Chapter Three is coming soon…', null];
   }
 
-  Object.assign(STORY.LINKS, { forest_path: { forest_bog: [14, 47] }, forest_bog: { forest_path: [14, 0] } });
+  Object.assign(STORY.LINKS, { forest_path: { forest_bog: [14, 47] }, forest_bog: { forest_path: [14, 0], lesterfield: [15, 43] } });
+  STORY.LINKS.lesterfield.forest_bog = [22, 0];
 
   STORY.register({
     n: 2, title: 'The Dark Forest', subtitle: 'Chapter Two · The Dark Forest', preview: true,
     items: ITEMS, quests: QUESTS, act: ACT, use: USE, combos: COMBOS, gates: GATES, onEnter, self: SELF, zones: ZONES, caravan: party,
+    speakers: { aldric: { name: 'Aldric', color: '#3a6a9a', voice: 1.05 }, ronald: { name: 'Ronald', color: '#7a5a3a', voice: 0.7 } },
+    // In Lesterfield nobody follows Luminara about, except Helena on market morning (carrying the book to the stables).
+    partyFor: id => ['lesterfield', 'ltavern', 'lcellar', 'jroom', 'linn', 'lroom', 'library'].includes(id) ? (id === 'lesterfield' && F().helenaMet && !F().ch2Done ? helenaParty() : []) : null,
     intro: async () => { }, goal, onFlash,
     onLoad: async () => { if (!F().ch2Started) await begin(); },
     // Starting here for a play-test: Chapter One finished along its main story (no side stories), as if just left Brushwood.
@@ -3396,14 +4437,14 @@ const STORY = (() => {
         metFredrick: 1, metCrew: 1, cargoDone: 1, gotStrongbox: 1, lanternReady: 1, departed: 1, atBrushwood: 1, horsesDone: 1, lastBarrel: 1,
         pouchFilled: 1, paid: 1, ateRations: 1, ch1Done: 1 });
       for (const k of ['move', 'goal', 'quests', 'menu', 'satchel', 'xp', 'coins', 'journal', 'hint', 'combine', 'use', 'compass', 'hearts']) s.flags['tip_' + k] = 1;
-      s.inv = ['compass', 'flint', 'strongbox', 'guildKey', 'lanternReady'];
+      s.inv = ['compass', 'flint', 'strongbox', 'guildKey', 'lanternReady', 'comb'];
       s.q = { morning: 'done', totown: 'done', journey: 'done', lantern: 'done', brushwood: 'done' };
       s.journal = ['father', 'mother', 'song', 'strongbox'];
       Object.assign(s, { xp: 200, lvl: 4, hearts: 6, maxHearts: 6, light: 6, maxLight: 6, coins: 16, chapterDone: 1, map: 'brushwood' });
       s.met = Object.assign(s.met || {}, { Aldric: 1, Ronald: 1, Gerald: 1, Fredrick: 1, Kalen: 1, Winston: 1 });
     },
-    musicFor: id => (id === 'forest_path' || id === 'forest_bog') ? 'forest' : null,
-    tintFor: id => id === 'forest_bog' && F().sunShower ? 'gold' : null,
+    musicFor: id => (id === 'forest_path' || id === 'forest_bog') ? 'forest' : id === 'lroom' && F().slept && !F().morning ? 'wonder' : id === 'lesterfield' && F().gusPaid && !F().morning ? 'dawn' : null,
+    tintFor: id => id === 'forest_bog' && F().sunShower ? 'gold' : id === 'lesterfield' ? (F().morning ? null : F().gusPaid ? 'dusk' : 'gold') : null,
     // While Ronald's wagon is broken, the screen around the wagons is the whole area: walking off its top or bottom edge
     // gets a line from Luminara instead of an invisible wall. The top of the path always says why it's closed.
     boundsFor: id => {
@@ -3414,11 +4455,33 @@ const STORY = (() => {
         down: "I can't go on without the others. Ronald's wheel needs mending first." };
       return { top: 1.6, up: "Brushwood is back the way we came. We're bound for Lesterfield." };
     },
-    darkFor: id => id === 'forest_path' ? (F().clouds ? 0.6 : 0.3) : id === 'forest_bog' ? (F().sunShower ? 0.25 : 0.6) : null,
+    darkFor: id => {
+      const f = F();
+      if (id === 'forest_path') return f.clouds ? 0.6 : 0.3;
+      if (id === 'forest_bog') return f.sunShower ? 0.25 : 0.6;
+      if (id === 'lesterfield') return f.gusPaid && !f.morning ? 0.4 : null;
+      if (id === 'lroom') return f.slept && !f.morning ? 0.74 : f.aethRead && !f.morning ? 0.5 : f.innBooked && !f.morning ? 0.3 : null;
+      if (id === 'linn') return f.gusPaid && !f.morning ? 0.2 : null;
+      if (id === 'lcellar') return 0.35;
+      return null;
+    },
     particlesFor: id => id === 'forest_bog' ? (F().sunShower ? 'drizzle' : 'rain') : null,
     journal: {
       lumina: ['The Lumina', 'A small, living, glowing green light, no larger than a grapefruit. I call them light wisps, or by their formal name, Lumina: the origin of my name. Nobody has ever been able to take hold of one.'],
       owls: ['The Owls', 'A rare kind of owl, perched with its mate in the Dark Forest, staring back at me. What are they thinking? It would be such a great experience to fly like a bird.'],
+      keyShape: ['The Changing Key', 'The strongbox key changed shape in my satchel: once round at the top with a jagged edge, now square with softer edges. Jorren says it changes shape as it nears magical objects, and that it will be useful on my quest. I must take good care of it, and return it to the guild master when the quest is done.'],
+      jorren: ["Jorren's Test", 'The strongbox was full of scrap metal! It was a test: Jorren left a hair in the side, so he would know if anyone had opened it. I passed. Now I carry a letter for the guild master in Kraxenville, and I will hear about the quest when I deliver it. "We trust you, Light-Bearer."'],
+      gus: ['Dear Gus', 'Augustus, the stablemaster at the Lesterfield Inn Stables, has been my friend since childhood. We used to play ball together, and "touch", where one person runs while the other tries to tag them. He says the strange creatures may have come out of a gateway.'],
+      gwen: ['{friend}', '{friend} has a soft, kind heart, hair as golden as the sun, and eyes blue like the ocean. She plays with her hair as she speaks. One day we will explore the forest together, and find out if the gateway is genuinely real.'],
+      bookDragons: ['Masters of the Dragons', 'A whimsical old book about dragon masters in the mountains of Vosmos, who could calm a dragon with a quiet word and a steady hand. Surely only a story…'],
+      bookNeedle: ['Needlepoint and Embroidery', 'Not really my sort of book. But one page made me stop: a pattern of little leaves, just like the embroidery Mother stitched along the hood of my cloak.'],
+      bookGuide: ['Survival Guide to the Dark Forest', 'Keep a fire burning at night, with your back to something solid. Wolves are seldom alone. Find running water before dark. Never eat a berry you cannot name. I read for hours, and I hope I will be prepared for anything coming my way.'],
+      aetheryon: ['The Book of Aetheryon', 'Aetheryon, the great spirit, the bringer of life: spoken of throughout the lands, but never seen. Many claim he takes the form of a mighty black dragon in the high heavens. Some say he was once everything, and divided himself to create all that exists. I don\'t believe the legends, but it was a good read.'],
+      kalora: ["Kalora's Map", 'Hidden between the middle pages of The Book of Aetheryon: a map leading into the Dark Forest, where travellers rarely venture, signed "Kalora". Who was Kalora? I traced a copy against the glass of my lantern, and put the original back in the book.'],
+      necklace: ['The Blue Stone Necklace', "I never see the need to buy jewellery unless it has a purpose. The only one I wear is a blue stone necklace, a keepsake from Mother."],
+      fortune: ['Madame Beatrice', 'Past: a relative who passed away, who was very close to me. Present: very positive, eager and busy. Future: "You will meet a man, and he will lead you through a dangerous place. Make sure you are prepared for wherever he takes you." Oddly specific. I remain sceptical.'],
+      songAeth: ['The Song of Aetheryon', 'As sung by the musicians of Lesterfield:<br><i>Before the hills, before the sea, before the first leaf on the first tree, there was Aetheryon, and all was he…<br>He split himself, the old tales say, to light the night and wake the day; the ancient spirits found their way…<br>High in the heavens, black of wing, the mighty dragon, spirit king. So sing, Lesterfield, sing!</i>'],
+      agateBook: ['The Locked Book', 'A small leather-bound book with a cross, a soft sky-blue agate stone at its centre, surrounded by a green wreath. It came from a merchant travelling south from Vosmos. My key changed shape once more and unlocked it. The bookkeeper says it was meant for me.'],
       deer: ['The Upright Deer', 'A mournful cry, "Awooooo…", from the north-west, and the faint silhouette of a deer standing on its hind legs, walking upright. It could not have made that sound. What was it?'],
     },
     creatures: s => [
@@ -3428,9 +4491,16 @@ const STORY = (() => {
     ],
     mainBeats: [
       ['The Dark Forest', "Ronald's loose wheel, the lantern lit with flint and steel, a glimpse of the lumina, and a trail found through the mist."],
+      ['Delivery to Lesterfield', "The last barrels went into the tavern cellar. Jorren's strongbox was a test, and Luminara passed it: the key changed shape, and now she carries a letter, and a quest awaits."],
+      ['A Night at the Inn', "A warm hug from {friend}, an evening of books, the legend of Aetheryon, and a map signed by Kalora, copied by lantern light."],
+      ['Market Morning', 'Helena, the musicians, and a bookshop missed on the first pass, where the key changed shape once more and opened a little book meant for Luminara.'],
     ],
     sideStories: [
       { title: 'The Lumina', done: s => s.flags.wispTries >= 3, yes: 'Luminara tried to catch the lumina, as she always had. It slipped away, as it always did.', no: 'The lumina drifted away before Luminara could try to catch it.', miss: 'a journal memory and 20 experience' },
+      { title: 'A Good Read', done: s => s.flags.readDragons && s.flags.readNeedle && s.flags.guideRead, yes: 'She read every book on the shelf, and found a pattern of leaves just like the one Mother stitched on her cloak.', no: s => s.flags.guideRead ? 'She read the Survival Guide, but left the other books on the shelf unopened.' : 'The books on the shelf stayed unread.', miss: 'two journal memories and 20 experience' },
+      { title: 'Madame Beatrice', done: s => s.flags.beatriceDone, yes: 'The cards spoke of a man who would lead her through a dangerous place. Luminara remained sceptical.', no: "Madame Beatrice's cards stayed in their deck, and her crow watched Luminara walk by.", miss: 'a reading of her future and 15 experience' },
+      { title: 'Plum Jam', done: s => s.flags.jamBought, yes: 'The blackberry was sold out, so she bought plum, her second favourite.', no: 'The jars of jam glowed in the morning sun, and stayed on the stall.', miss: 'a jar of plum jam and 10 experience' },
+      { title: 'The Song of Aetheryon', done: s => s.flags.verse1 && s.flags.verse2 && s.flags.verse3, yes: 'She heard all three verses of the old song about Aetheryon, the spirit king.', no: s => s.flags.verse1 || s.flags.verse2 || s.flags.verse3 ? 'She caught a verse or two of the old song, but not the whole of it.' : 'The musicians played on, and the song of Aetheryon went unheard.', miss: 'the whole song and 20 experience' },
       { title: 'The Owls', done: s => s.flags.owlsWatched, yes: 'She watched the rare owls, and for a moment imagined flying like a bird.', no: 'The rare owls watched the caravan pass by, unnoticed.', miss: 'a journal memory and 15 experience' },
     ],
   });
@@ -4064,6 +5134,10 @@ const G = (() => {
       if (!bx) p.x = nx; if (!by) p.y = ny;
       if ((bx || by) && !p.path.length) checkDoorBump(bx || by, mx, my);
       if ((bx && by) && p.path.length) { p.path = []; p.pendingAct = null; }
+      // stuck on a path (someone standing in the way)? give up after a moment, so a scripted walk can never hang a scene
+      const moved = Math.abs(p.x - (p.lastX ?? p.x)) + Math.abs(p.y - (p.lastY ?? p.y)); p.lastX = p.x; p.lastY = p.y;
+      if (p.path.length && moved < 0.05) { p.stuckT = (p.stuckT || 0) + dt; if (p.stuckT > 0.6) { p.path = []; p.pendingAct = null; p.stuckT = 0; } } else p.stuckT = 0;
+      if (!p.path.length && p.scripted) { const r = p.scripted; p.scripted = null; r(); }
       p.t += dt * 8; p.frame = Math.floor(p.t) % 4;
       if (p.z === 0) { stepT += dt; if (stepT > (drive ? 0.36 : 0.28)) { stepT = 0; AUDIO.sfx(drive ? 'clop' : M.particles === 'leaves' && GFX.hash(Math.floor(p.x / 16), Math.floor(p.y / 16), 4) < 0.3 ? 'leaf' : 'step'); } }
       checkExits();
@@ -4160,6 +5234,7 @@ const G = (() => {
 
   function raiseLight() {
     if (!S.flags.lanternLit) return;
+    if (S.flags.lanternOnTable) { toast('Your lantern is on the table.', null, null, 2500); return; }
     if (S.light < 1) { AUDIO.sfx('no'); toast('Your lantern needs a moment to brighten again.', null, null, 3500); return; }
     S.light--; lightRegen = 0; hud();
     AUDIO.sfx('flash'); fx.push({ kind: 'flash', x: player.x, y: player.y - 14, t: 0.6, r: 0 });
@@ -4368,7 +5443,7 @@ const G = (() => {
     ctx.drawImage(shadowC, 0, 0); ctx.restore();
   }
   function shadow(x, y, w = 6, a = 0.3) { ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.4, 0, 0, 7); ctx.fill(); }
-  function playerSpriteName() { return S.flags.playerSprite || (!S.flags.cloak ? 'luminaraNoCloak' : !S.flags.hasLantern ? 'luminaraCloak' : 'luminara'); }
+  function playerSpriteName() { return S.flags.playerSprite || (!S.flags.cloak ? 'luminaraNoCloak' : !S.flags.hasLantern || S.flags.lanternOnTable ? 'luminaraCloak' : 'luminara'); }
   function playerSprite() { return GFX.CHAR[playerSpriteName()]; }
   // A horse and covered wagon with its driver (x, y: the ground below the driver's seat).
   function drawRig(x, y, horse, driver, dir, frame) {
@@ -4521,7 +5596,7 @@ const G = (() => {
   }
   function lightsList() {
     const L = [];
-    if (S.flags.lanternLit && !S.flags.playerSprite) {
+    if (S.flags.lanternLit && !S.flags.lanternOnTable && !S.flags.playerSprite) {
       const r = (S.flags.lanternFull ? 62 : 40) + S.lvl * 3 + Math.sin(time * 9) * 1.5;
       L.push({ x: player.x, y: player.y - (drive ? 16 : 10) - player.z, r, c: '255,210,120' });
     } else L.push({ x: player.x, y: player.y - 10, r: 22, c: '200,200,255' });
@@ -4764,7 +5839,9 @@ const G = (() => {
     light: () => ({ target: '#hLightRow', title: 'Lantern light', text: `This bar shows your lantern's light. ${ctl('{Press:light}')} to hold your lantern high and light up the darkness further. It uses a little light, and refills by itself.` }),
     hearts: () => ({ target: '#hHearts', title: 'Courage', text: `These hearts are Luminara's courage. Goblinites take one away if they catch her — keep them back with ${keyName('light', 'Raise Light')}. Hearts come back slowly, and if they run out she just picks herself up again.` }),
     xp: () => ({ target: '#hLvlRow', title: 'Experience', text: 'Helping people earns <b>experience</b>. Fill the blue bar to reach a new <b>level</b> — Luminara gets braver (more hearts) and her lantern shines brighter.' }),
-    coins: () => ({ target: '#hCoinRow', title: 'Copper coins', text: 'Your copper coins. Spend them at shops and stalls around Kraxenville.' }),
+    coins: () => ({ target: '#hCoinRow', title: 'Coins', text: 'Your coins. Spend them at shops and stalls. Ten copper make one silver.' }),
+    silver: () => ({ target: '#hCoinRow', title: 'Silver coins', text: 'Ten copper coins make one <b>silver</b> coin. Bigger jobs pay in silver, and things like stables and inns cost silver too.' }),
+    heave: () => ({ target: null, title: 'Heavy barrels', text: ctl('Barrels roll until something stops them. {Act:a barrel} to choose it, then pick a direction to heave it that way. Get every barrel into the ale corner. {Btn:Start again} if one gets stuck.') }),
     journal: () => ({ target: '#bar [data-k=quest]', title: 'Your journal', text: `Memories and discoveries are written in your <b>Journal</b>. Open <b>Quests</b>${isPad() ? ' ' + glyph('quest') : ''} and choose the <b>Journal</b> tab to read it.` }),
     hint: () => ({ target: '#panelBody .qhint', title: 'Stuck?', text: `If you ever get stuck, ${ctl('{btn:Hint}')} next to a quest for a small nudge with just the next step. Asking again gives a clearer hint.` }),
     map: () => ({ target: '#bar [data-k=map]', title: 'Your map', text: `You copied the map of the Kingdom of Krax! Open ${keyName('map', 'Map')} any time to see where you are.` }),
@@ -4830,7 +5907,7 @@ const G = (() => {
     $('hLvl').textContent = S.lvl;
     const a = LEVELS[S.lvl - 1] || 0, b = LEVELS[S.lvl] || (a + 200);
     $('hXp').style.width = Math.min(100, (S.xp - a) / (b - a) * 100) + '%';
-    $('hCoins').textContent = S.coins;
+    $('hCoins').textContent = money(S.coins);
     const ob = STORY.objective ? STORY.objective() : '';
     $('objective').innerHTML = ob ? `<b>Goal:</b> ${ob}` : ''; $('objective').style.display = ob && mode === 'play' ? 'block' : 'none';
     if (ob && ob !== lastGoal) { if (lastGoal) { const o = $('objective'); o.classList.remove('flash'); void o.offsetWidth; o.classList.add('flash'); } lastGoal = ob; }
@@ -4909,7 +5986,9 @@ const G = (() => {
     }
     hud();
   }
-  function addCoins(n) { S.coins += n; tipLater('coins'); if (n > 0) { AUDIO.sfx('coin'); notice(`+${n} copper`, 'coin', { kind: 'coin' }); } hud(); }
+  // Coins are kept as copper; ten copper make one silver (Chapter Two pays and charges in silver).
+  function money(n) { n = Math.max(0, Math.round(n || 0)); const s = Math.floor(n / 10), c = n % 10; return s ? `${s} silver` + (c ? ` ${c} copper` : '') : `${c} copper`; }
+  function addCoins(n) { S.coins += n; tipLater('coins'); if (n > 0) { AUDIO.sfx('coin'); notice(`+${money(n)}`, n >= 10 ? 'silver' : 'coin', { kind: 'coin' }); if (n >= 10) tipLater('silver'); } else if (n < 0) AUDIO.sfx('coin'); hud(); }
   function questStart(id) {
     if (S.q[id]) return; S.q[id] = 'active'; AUDIO.sfx('quest');
     const q = STORY.QUESTS[id], first = q.steps && q.steps[0];
@@ -4979,6 +6058,7 @@ const G = (() => {
     det.appendChild(st);
     body.appendChild(grid); body.appendChild(det);
   }
+  const questsOpen = {};
   function renderQuests(body) {
     const wrap = document.createElement('div'); wrap.className = 'qlist';
     const tree = (id, depth) => {
@@ -4992,8 +6072,19 @@ const G = (() => {
     };
     const roots = Object.keys(STORY.QUESTS).filter(id => !STORY.QUESTS[id].parent);
     const sideLast = (a, b) => (STORY.QUESTS[a].side ? 1 : 0) - (STORY.QUESTS[b].side ? 1 : 0);
-    const active = roots.filter(r => S.q[r] === 'active').sort(sideLast), done = roots.filter(r => S.q[r] === 'done').sort(sideLast);
+    const cur = S.chapter || 1, chOf = r => STORY.QUESTS[r].ch || 1;
+    const now = roots.filter(r => chOf(r) >= cur || S.q[r] === 'active');
+    const active = now.filter(r => S.q[r] === 'active').sort(sideLast), done = now.filter(r => S.q[r] === 'done').sort(sideLast);
     [...active, ...done].forEach(r => { const e = tree(r, 0); if (e) wrap.appendChild(e); });
+    // earlier chapters: their finished quests, folded away under one button each (tap to show)
+    for (let n = cur - 1; n >= 1; n--) {
+      const old = roots.filter(r => chOf(r) === n && S.q[r] === 'done' && !now.includes(r)).sort(sideLast); if (!old.length) continue;
+      const open = !!questsOpen[n], b = document.createElement('button'); b.className = 'qold';
+      b.textContent = `${open ? '▾' : '▸'} Chapter ${['One', 'Two', 'Three', 'Four', 'Five'][n - 1]} · ${old.length} finished quests`;
+      b.onclick = () => { questsOpen[n] = !open; renderPanel(); };
+      wrap.appendChild(b);
+      if (open) old.forEach(r => { const e = tree(r, 0); if (e) wrap.appendChild(e); });
+    }
     if (!wrap.children.length) wrap.innerHTML = '<p>No quests yet. Look around — someone will need your help soon.</p>';
     body.appendChild(wrap);
     if (wrap.querySelector('.qhint') && !tipSeen('hint')) setTimeout(() => { if (curTab === 'quest') tip('hint'); }, 350);
@@ -5203,6 +6294,59 @@ const G = (() => {
     });
   }
 
+  // =================================================================== CELLAR PUZZLE (Chapter Two: "The crew heaved the heavy barrels over to the corner")
+  // Heavy barrels roll until something stops them. Choose a barrel, then a direction. All three must end up in the ale corner.
+  function cellarPuzzle() {
+    if (DBG.auto) return Promise.resolve();
+    return new Promise(res => {
+      const MAP = ['..#...', '.....#', '......', '#....A', '....AA'];   // # crates and casks that won't budge · A the ale corner
+      const W = 6, H = 5, START = [[0, 1], [3, 2], [1, 4]];
+      let barrels = START.map(([x, y]) => ({ x, y })), sel = null, moves = 0;
+      const bg = document.createElement('div'); bg.className = 'modal-bg';
+      const box = document.createElement('div'); box.className = 'modal cellar'; bg.appendChild(box);
+      box.innerHTML = `<h3>Into the ale corner</h3><p class="dim">${ctl('{Act:a barrel} to choose it, then heave it with the arrows. A heavy barrel rolls until something stops it.')} Get all three into the corner with the rest of the ale.</p>
+        <div class="cp-wrap"><div class="cp-grid"></div><div class="cp-side"><div class="cp-arrows"><button data-d="up" aria-label="Heave up">▲</button><button data-d="left" aria-label="Heave left">◀</button><button data-d="right" aria-label="Heave right">▶</button><button data-d="down" aria-label="Heave down">▼</button></div>
+        <div class="modal-btns"><button class="cp-hint">Hint</button><button class="cp-reset">Start again</button></div></div></div><p class="cg-msg"></p>`;
+      ui.appendChild(bg);
+      const grid = box.querySelector('.cp-grid'), msg = box.querySelector('.cg-msg');
+      const wall = (x, y) => x < 0 || y < 0 || x >= W || y >= H || MAP[y][x] === '#';
+      const at = (x, y) => barrels.find(b => b.x === x && b.y === y);
+      const home = b => MAP[b.y][b.x] === 'A';
+      function draw() {
+        grid.innerHTML = '';
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const b = at(x, y), c = MAP[y][x];
+          const el = document.createElement(b ? 'button' : 'div');
+          el.className = b ? 'cp-barrel' + (b === sel ? ' sel' : '') + (home(b) ? ' home' : '') : c === '#' ? 'cp-wall' : c === 'A' ? 'cp-corner' : 'cp-floor';
+          if (b) { el.setAttribute('aria-label', 'Barrel'); el.onclick = () => { sel = sel === b ? null : b; AUDIO.sfx('blip', 1.1); draw(); }; }
+          grid.appendChild(el);
+        }
+        box.querySelectorAll('.cp-arrows button').forEach(b => b.disabled = !sel);
+      }
+      function roll(d) {
+        if (!sel) { msg.textContent = 'Choose a barrel first.'; return; }
+        const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[d];
+        let n = 0; while (!wall(sel.x + dx, sel.y + dy) && !at(sel.x + dx, sel.y + dy)) { sel.x += dx; sel.y += dy; n++; }
+        if (!n) { AUDIO.sfx('no'); msg.textContent = "It won't budge that way."; return; }
+        moves++; AUDIO.sfx('land'); setTimeout(() => AUDIO.sfx('land'), 120); msg.textContent = '';
+        draw(); check();
+      }
+      box.querySelectorAll('.cp-arrows button').forEach(b => b.onclick = () => roll(b.dataset.d));
+      const onKey = e => { const d = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key]; if (d && sel) { e.preventDefault(); e.stopPropagation(); roll(d); } };
+      window.addEventListener('keydown', onKey, true);
+      box.querySelector('.cp-reset').onclick = () => { barrels = START.map(([x, y]) => ({ x, y })); sel = null; moves = 0; msg.textContent = ''; draw(); };
+      box.querySelector('.cp-hint').onclick = () => { msg.innerHTML = moves < 3 ? 'Start with the barrel at the <b>bottom</b>: it can roll straight into the corner.' : 'Each barrel needs something to stop it in the right place: the wall, or a barrel already in the corner. Roll the middle one right, then down.'; };
+      function check() {
+        if (!barrels.every(home)) { msg.textContent = barrels.filter(home).length + ' of 3 in the corner.'; return; }
+        msg.innerHTML = '<b>All three, snug in the ale corner!</b>'; AUDIO.sfx('combine'); window.removeEventListener('keydown', onKey, true);
+        const b = document.createElement('button'); b.className = 'primary'; b.textContent = 'Done ▶';
+        b.onclick = () => { bg.remove(); res(); };
+        box.querySelector('.modal-btns').replaceChildren(b); box.querySelector('.cp-arrows').remove();
+      }
+      draw();
+    });
+  }
+
   // =================================================================== PAUSE MENU
   let paused = false;
   async function pauseMenu() {
@@ -5215,7 +6359,13 @@ const G = (() => {
       buttons: [{ label: 'Resume', value: 'resume', primary: true }, { label: 'Options', value: 'opts' }, { label: 'How to Play', value: 'how' }, { label: 'Players & Saves', value: 'slots' }, ...(S.flags.ch1Done ? [{ label: 'Chapter Summary', value: 'sum' }] : []), { label: 'Back to Title', value: 'title' }] });
     paused = false;
     if (v === 'opts') openPanel('opts');
-    if (v === 'sum') { paused = true; await chapterSummary(STORY.summaryHTML(S, 1)); paused = false; }
+    if (v === 'sum') {
+      paused = true;
+      const done = [1, 2, 3, 4, 5].filter(n => S.flags['ch' + n + 'Done']), NAMES = ['One', 'Two', 'Three', 'Four', 'Five'];
+      const n = done.length > 1 ? await modal({ title: 'Chapter Summary', html: '<p class="dim">Which chapter?</p>', escValue: 0, buttons: [...done.map(n => ({ label: 'Chapter ' + NAMES[n - 1], value: n })), { label: 'Back', value: 0 }] }) : done[0];
+      if (n) await chapterSummary(STORY.summaryHTML(S, n), 'Chapter ' + NAMES[n - 1] + ' — Your Story');
+      paused = false;
+    }
     if (v === 'how') { paused = true; await modal({ title: 'How to Play', html: HOW(), escValue: true, buttons: [{ label: 'Back to the game', value: true, primary: true }] }); paused = false; }
     if (v === 'slots') { save(); toTitle(); showSlots(); }
     if (v === 'title') { save(); toTitle(); }
@@ -5670,7 +6820,7 @@ const G = (() => {
       player.x = e.x * T + 8; player.y = e.y * T + 12; checkExits(); await wait(60); await DBG.idle();
     },
     place(tx, ty, dir) { player.x = tx * T + 8; player.y = ty * T + 12; if (dir) player.dir = dir; lastSafe = { x: player.x, y: player.y }; },
-    jump() { tryJump(); }, keys, get input() { return inputMode; }, get drive() { return drive; }, get busy() { return busy; }, get dialog() { return !!dialog; }, combine: (a, b) => run(() => STORY.combine(a, b)),
+    jump() { tryJump(); }, keys, get input() { return inputMode; }, get drive() { return drive; }, get busy() { return busy; }, get dialog() { return !!dialog; }, combine: (a, b) => run(() => STORY.combine(a, b)), useSelf: id => run(() => STORY.useSelf(id)),
     cam: () => ({ x: cam.x, y: cam.y }), get player() { return player; }, get npcs() { return npcs; }, get mode() { return mode; }, walkable, findPath, tileAt,
   };
   // auto-advance dialogue during automated tests
@@ -5686,7 +6836,7 @@ const G = (() => {
   const API = {
     get S() { return S; }, get M() { return M; }, get player() { return player; }, get held() { return held; }, T,
     say, think, narrate, choice, wait, fade, go, toast, give, take, has, addXP, addCoins, questStart, questDone, setHeld, emote,
-    npc, walk: walkNPC, fly: flyNPC, addNPC, removeNPC, refresh, camTo, faceTo, setParty, showCredits, cargoPuzzle: () => cargoPuzzle(), flintGame: () => flintGame(),
+    npc, walk: walkNPC, fly: flyNPC, addNPC, removeNPC, refresh, camTo, faceTo, setParty, showCredits, cargoPuzzle: () => cargoPuzzle(), cellarPuzzle: () => cellarPuzzle(), money, flintGame: () => flintGame(),
     notice, sfx: (n, a) => AUDIO.sfx(n, a), music: n => AUDIO.music(n), hud, shake: (t = 0.4) => { shakeT = t; },
     fx: f => fx.push(f), particles: p => particles.push(p), get followers() { return followers; }, loadMap, save,
     dbg: DBG, flapMini: (n, o) => flapMini(n, o), openPanel, tip, tipLater, chapterSummary,

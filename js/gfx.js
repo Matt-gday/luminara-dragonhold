@@ -185,8 +185,9 @@ const GFX = (() => {
       }
     }
     if (L.apron && dir !== 'up') {
-      if (!side) { RB(6, 17, 8, 10, '#f4f0e6'); RB(6, 17, 8, 1, '#d8d2c4'); RB(13, 18, 1, 9, '#d8d2c4'); RB(8, 22, 4, 2, '#e4ded2'); }
-      else RB(5, 17, 3, 10, '#f4f0e6');
+      const ac = L.apronCol || '#f4f0e6', acS = L.apronCol ? dk(ac, 0.25) : '#d8d2c4', acL = L.apronCol ? lt(ac, 0.15) : '#e4ded2';
+      if (!side) { RB(6, 17, 8, 10, ac); RB(6, 17, 8, 1, acS); RB(13, 18, 1, 9, acS); RB(8, 22, 4, 2, acL); }
+      else RB(5, 17, 3, 10, ac);
     }
 
     // ---------------------------------------------------------------- head
@@ -264,6 +265,16 @@ const GFX = (() => {
       if (dir === 'down') { RB(16, 20, 2, 1, sk); lantern(15 + swing, 21); }
       else if (dir === 'left') { RB(3, 19, 2, 1, sk); lantern(0, 20 + (swing ? 1 : 0)); }
       else lantern(15 - swing, 19);
+    }
+    if (it === 'pitchfork') {   // Gus the stablemaster
+      const x = dir === 'left' ? 1 : 17;
+      RB(x, 4, 1, 26, '#8a6a3a'); RB(x - 2, 4, 5, 1, '#9a9aa4'); for (const dx of [-2, 0, 2]) RB(x + dx, 0, 1, 4, '#b8b8c4');
+    }
+    if (it === 'flute' && dir !== 'up') { if (dir === 'down') { RB(10, 12, 8, 1, '#c8a060'); PB(12, 12, '#5a3a1e'); PB(15, 12, '#5a3a1e'); } else RB(-2, 12, 7, 1, '#c8a060'); }
+    if (it === 'drum' && dir !== 'up') { const cx = dir === 'down' ? 9.5 : 4; E(cx, 21, 4.5, 3, '#b8302a'); E(cx, 19.5, 4.5, 1.6, '#f0e6d0'); RB(cx - 4, 21, 1, 2, '#e0b04a'); RB(cx + 3, 21, 1, 2, '#e0b04a'); }
+    if (L.crow) {   // Madame Beatrice's black crow, perched on her shoulder
+      const cx = dir === 'left' ? 12 : dir === 'up' ? 3 : 2;
+      E(cx + 2, 9, 3, 2.4, '#1a1620'); E(cx + 1, 7, 1.8, 1.8, '#1a1620'); PB(cx, 6, '#f0c040'); RB(cx - 1, 7, 1, 1, '#d8a020'); RB(cx + 3, 10, 3, 1, '#2a2632');
     }
     if (it === 'lute' && dir !== 'up') {
       if (dir === 'down') { for (let i = 0; i < 6; i++) RB(12 + Math.floor(i / 2), 18 - i, 1, 1, '#6a4024'); RB(14, 12, 2, 2, '#4a2e1a'); E(9, 20, 4, 3, '#b8783a'); E(8, 19, 2, 1.5, '#d8985a'); E(9, 20, 1.2, 1.2, '#3a2010'); }
@@ -868,6 +879,10 @@ const GFX = (() => {
     cook: p => { p.e(6, 4, 5, 3.5, '#ffffff'); p.r(3, 6, 7, 4, '#ffffff'); p.r(3, 9, 7, 1, '#c8c8d0'); },
     scales: p => { p.r(5, 1, 2, 10, '#c09040'); p.r(1, 3, 10, 1, '#c09040'); p.e(2, 7, 2, 1.5, '#e0b04a'); p.e(10, 7, 2, 1.5, '#e0b04a'); p.r(3, 11, 6, 1, '#c09040'); },
     coach: p => { p.r(2, 3, 9, 5, '#4a2e1a'); p.r(3, 4, 3, 2, '#9ad0f0'); p.e(3, 9, 1.8, 1.8, '#1c1424'); p.e(9, 9, 1.8, 1.8, '#1c1424'); },
+    inn: p => { p.r(1, 6, 10, 4, '#8a5a30'); p.r(1, 4, 3, 3, '#f4f0e6'); p.r(4, 5, 7, 2, '#3a5aa8'); p.r(1, 10, 1, 2, '#5a3a1e'); p.r(10, 10, 1, 2, '#5a3a1e'); },
+    stables: p => { p.poly([[2, 2], [5, 2], [5, 9], [7, 11], [5, 11], [2, 8]], '#8a8a94'); p.poly([[10, 2], [7, 2], [7, 9], [5, 11], [7, 11], [10, 8]], '#8a8a94'); p.p(3, 4, '#2a2a30'); p.p(9, 4, '#2a2a30'); p.p(3, 7, '#2a2a30'); p.p(9, 7, '#2a2a30'); },
+    books: p => { p.r(1, 3, 3, 9, '#8a2a2a'); p.r(4, 2, 3, 10, '#2a5a8a'); p.r(7, 4, 4, 8, '#2a6a3a'); p.r(1, 5, 3, 1, '#e0b04a'); p.r(4, 4, 3, 1, '#e0b04a'); p.r(7, 6, 4, 1, '#e0b04a'); },
+    sword: p => { p.r(5, 0, 2, 8, '#d8dce4'); p.r(5, 0, 1, 8, '#ffffff'); p.r(2, 8, 8, 1, '#c09040'); p.r(5, 9, 2, 3, '#6a4426'); p.r(5, 12, 2, 1, '#c09040'); },
     manor: p => { p.poly([[1, 1], [11, 1], [11, 7], [6, 12], [1, 7]], '#2a2a40'); p.r(5, 3, 2, 6, '#e0b04a'); p.r(3, 5, 6, 1, '#e0b04a'); },
   };
   function signIcon(kind) { return mk(14, 16, p => { p.r(0, 0, 14, 16, '#e8d8b0'); p.r(0, 0, 14, 1, '#6a4426'); const q = new Pix(12, 13); ICON_SIGN[kind](q); p.g.drawImage(q.c, 1, 2); }); }
@@ -1027,6 +1042,34 @@ const GFX = (() => {
   icon('lanternLit', p => { p.r(6, 1, 4, 2, '#8a6a2a'); p.r(4, 3, 8, 11, '#b8862a'); p.r(5, 4, 6, 9, '#ffe9a0'); p.r(6, 6, 4, 5, '#fff8e0'); p.r(7, 8, 2, 3, '#ffb040'); p.r(4, 13, 8, 2, '#8a6a2a'); });
   icon('stew', p => { p.e(8, 10, 7, 4.5, '#7a4a26'); p.e(8, 8, 5.5, 2.2, '#b8642a'); p.p(6, 8, '#e8a040'); p.p(10, 8, '#6a8a3a'); p.r(6, 2, 1, 3, '#ffffff88'); p.r(10, 3, 1, 3, '#ffffff88'); });
 
+  // ---- Chapter Two: Lesterfield furniture and stalls
+  SPR.stallTrinket = stall('#e8e0d0', '#2a8a8a', p => { for (let i = 0; i < 6; i++) { p.e(7 + i * 6.5, 20, 2, 2, ['#5ad0f0', '#f0d040', '#b080f0', '#60e090', '#f07070', '#80c0ff'][i]); p.p(6 + i * 6.5, 19, '#ffffff'); } for (let i = 0; i < 5; i++) { p.ln(9 + i * 7, 15, 11 + i * 7, 18, '#d8dce4'); p.p(11 + i * 7, 18, '#e0b04a'); } });
+  SPR.stallJam = stall('#f4e8c0', '#8a2a5a', p => { for (let i = 0; i < 7; i++) { const c = i % 3 === 0 ? '#6a2a5a' : i % 3 === 1 ? '#a02a3a' : '#c87a2a'; p.r(5 + i * 6, 17, 4, 5, c); p.r(5 + i * 6, 16, 4, 2, '#e8c860'); p.p(6 + i * 6, 18, '#ffffff'); } });
+  SPR.stallFortune = stall('#3a2a5a', '#6a4a8a', p => { p.r(4, 18, 42, 5, '#2a1e3a'); for (let i = 0; i < 3; i++) { p.r(14 + i * 8, 17, 6, 8, '#f4ecd8'); p.r(15 + i * 8, 18, 4, 6, ['#b02a2a', '#2a5aa8', '#e0b04a'][i]); } p.r(39, 14, 2, 6, '#f0e8d0'); p.p(39, 13, '#ffd040'); });
+  SPR.stairsUp = mk(32, 34, p => { p.r(0, 0, 32, 34, '#3a2414'); for (let i = 0; i < 6; i++) { const y = 30 - i * 5, w = 32 - i * 3; p.r((32 - w) / 2, y, w, 4, i % 2 ? '#8a5a30' : '#9a6838'); p.r((32 - w) / 2, y, w, 1, '#b8844a'); } p.r(0, 0, 3, 34, '#5a3a1e'); p.r(29, 0, 3, 34, '#5a3a1e'); }, false);
+  SPR.stairsDown = mk(32, 22, p => { p.r(0, 0, 32, 22, '#1a1210'); for (let i = 0; i < 4; i++) { const y = 2 + i * 5; p.r(3, y, 26, 3, dk('#8a6a50', i * 0.15)); p.r(3, y, 26, 1, dk('#a88a6a', i * 0.15)); } p.r(0, 0, 32, 2, '#6a4426'); p.r(0, 0, 2, 22, '#6a4426'); p.r(30, 0, 2, 22, '#6a4426'); });
+  SPR.wineRack = mk(64, 34, p => { p.r(0, 0, 64, 34, '#5a3a1e'); for (let y = 0; y < 4; y++) for (let x = 0; x < 9; x++) { const cx = 4 + x * 7, cy = 5 + y * 8; p.e(cx, cy, 3, 3, '#2a1a10'); p.e(cx, cy, 2, 2, (x + y) % 3 ? '#4a1a2a' : '#2a4a2a'); p.p(cx - 1, cy - 1, '#c8a0a0'); } for (let x = 0; x < 64; x += 7) p.r(x, 0, 1, 34, '#6a4426'); });
+  SPR.bookshelf = mk(32, 36, p => { p.r(0, 0, 32, 36, '#6a4426'); p.r(0, 0, 32, 2, '#8a5a30'); for (let row = 0; row < 3; row++) { const y = 3 + row * 11; p.r(2, y, 28, 9, '#2a1a10'); let x = 3; const r = RNG(row * 7 + 3); while (x < 29) { const w = 2 + Math.floor(r() * 2), h = 6 + Math.floor(r() * 3); p.r(x, y + 9 - h, Math.min(w, 29 - x), h, ['#8a2a2a', '#2a5a8a', '#2a6a3a', '#7a5a2a', '#5a2a6a', '#a87a24'][Math.floor(r() * 6)]); p.r(x, y + 10 - h, Math.min(w, 29 - x), 1, '#e0b04a'); x += w + (r() < 0.2 ? 1 : 0); } p.r(1, y + 9, 30, 2, '#8a5a30'); } });
+  SPR.bookPile = mk(16, 16, p => { const cols = ['#8a2a2a', '#2a5a8a', '#2a6a3a', '#7a5a2a', '#5a2a6a']; for (let i = 0; i < 5; i++) { const w = 12 - (i % 2) * 2, x = 2 + (i % 2); p.r(x, 13 - i * 3, w, 3, cols[i]); p.r(x, 13 - i * 3, w, 1, '#f4ecd8'); } });
+  SPR.anvilSword = mk(30, 16, p => { p.r(7, 6, 12, 4, '#4a4a54'); p.r(4, 6, 4, 2, '#4a4a54'); p.r(10, 10, 6, 3, '#3a3a44'); p.r(8, 13, 10, 3, '#3a3a44'); p.r(8, 6, 10, 1, '#8a8a94'); p.r(2, 3, 22, 2, '#d8dce4'); p.r(2, 3, 22, 1, '#ffffff'); p.r(24, 1, 1, 6, '#c09040'); p.r(25, 3, 4, 2, '#6a4426'); });
+  SPR.doorIn = mk(18, 30, p => { p.r(1, 0, 16, 30, '#4a2e1a'); p.r(3, 2, 12, 28, '#8a5a30'); for (let x = 6; x < 15; x += 3) p.r(x, 2, 1, 28, '#6a4426'); p.r(12, 16, 2, 2, '#e0b04a'); }, false);
+  SPR.pipe = mk(10, 6, p => { p.r(1, 3, 5, 2, '#5a3a1e'); p.r(5, 1, 3, 4, '#5a3a1e'); p.r(6, 1, 1, 1, '#e86a30'); });
+  SPR.papers = mk(16, 8, p => { p.r(1, 2, 10, 5, '#e8dcc0'); p.r(4, 1, 10, 5, '#f4ecd8'); for (let y = 2; y < 6; y++) p.r(6, y, 6, 1, y % 2 ? '#8a7a6a' : '#f4ecd8'); });
+  SPR.quill = mk(12, 12, p => { p.r(1, 7, 4, 4, '#2a2a3a'); p.r(1, 7, 4, 1, '#5a5a6a'); p.ln(3, 7, 10, 0, '#f4f0e6'); p.ln(4, 7, 11, 1, '#d8d2c4'); });
+  SPR.aethBook = mk(14, 9, p => { p.r(1, 1, 12, 7, '#4a2a1a'); p.r(2, 2, 10, 5, '#6a3a22'); p.r(6, 3, 2, 3, '#e0b04a'); p.r(5, 4, 4, 1, '#e0b04a'); });
+  SPR.lockedBook = mk(12, 10, p => { p.r(1, 1, 10, 8, '#6a3a1e'); p.e(6, 5, 3, 3, '#3a8a3a'); p.e(6, 5, 2, 2, '#6a3a1e'); p.r(6, 2, 1, 6, '#e0b04a'); p.r(4, 4, 5, 1, '#e0b04a'); p.p(6, 4, '#9ad8f0'); p.r(10, 4, 2, 3, '#c09040'); });
+
+  icon('squareKey', p => { p.r(1, 2, 7, 7, '#c09040'); p.r(2, 1, 5, 9, '#c09040'); p.r(8, 5, 6, 2, '#c09040'); p.r(11, 7, 1, 3, '#c09040'); p.r(13, 7, 1, 2, '#c09040'); p.r(2, 2, 2, 1, '#ffe8a0'); p.r(8, 5, 6, 1, '#e8c070'); });
+  ICONS.squareKey.getContext('2d').clearRect(3, 4, 3, 3);
+  icon('leafKey', p => { p.poly([[1, 5], [4, 1], [8, 4], [5, 9]], '#c09040'); p.r(6, 6, 8, 2, '#c09040'); p.r(10, 8, 1, 3, '#c09040'); p.r(12, 8, 2, 2, '#c09040'); p.p(4, 4, '#7ad0f0'); p.p(3, 3, '#ffe8a0'); p.r(6, 6, 8, 1, '#e8c070'); });
+  icon('paper', p => { p.r(3, 2, 10, 12, '#f8f4ea'); p.r(3, 2, 10, 1, '#e0d8c4'); p.r(12, 3, 1, 11, '#e0d8c4'); });
+  icon('kaloraMap', p => { p.poly([[2, 3], [13, 2], [14, 13], [3, 14], [2, 9]], '#d8c088'); p.poly([[3, 4], [12, 3], [13, 12], [4, 13]], '#e8d4a0'); p.ln(4, 11, 7, 8, '#6a4a2a'); p.ln(7, 8, 10, 9, '#6a4a2a'); p.ln(10, 9, 11, 5, '#6a4a2a'); p.p(11, 4, '#b02020'); p.p(12, 4, '#b02020'); p.ln(6, 12, 11, 12, '#4a2a5a'); });
+  icon('mapCopy', p => { p.r(2, 2, 12, 12, '#f8f4ea'); p.r(2, 2, 12, 1, '#e0d8c4'); for (let i = 0; i < 4; i++) p.p(4 + i, 11 - i, '#2a2a3a'); p.ln(8, 7, 11, 8, '#2a2a3a'); p.ln(11, 8, 11, 4, '#2a2a3a'); p.p(11, 3, '#2a2a3a'); p.p(12, 3, '#2a2a3a'); });
+  icon('agateBook', p => { p.r(2, 2, 12, 12, '#6a3a1e'); p.r(2, 2, 12, 1, '#8a5a30'); p.r(3, 3, 1, 11, '#4a2414'); p.e(8.5, 8, 4.5, 4.5, '#3a8a3a'); p.e(8.5, 8, 3, 3, '#6a3a1e'); p.r(8, 4, 1, 8, '#e0b04a'); p.r(5, 7, 7, 1, '#e0b04a'); p.e(8.5, 7.5, 1.5, 1.5, '#9ad8f0'); });
+  icon('plumJam', p => { p.r(4, 5, 8, 9, '#5a1a4a'); p.r(5, 6, 6, 7, '#7a2a6a'); p.r(6, 7, 2, 4, '#a85a98'); p.r(3, 3, 10, 3, '#e8c860'); p.r(3, 3, 10, 1, '#fff0a0'); p.r(5, 9, 6, 3, '#f4ecd8'); p.r(6, 10, 4, 1, '#7a2a6a'); });
+  icon('comb', p => { p.r(2, 5, 12, 3, '#a87440'); p.r(2, 5, 12, 1, '#c8925a'); for (let x = 2; x < 14; x += 2) p.r(x, 8, 1, 4, '#a87440'); });
+  icon('silver', p => { p.e(8, 8, 6, 6, '#8a8a94'); p.e(8, 8, 4.5, 4.5, '#d8dce4'); p.e(7, 7, 2, 2, '#ffffff'); p.r(7, 5, 2, 6, '#a8acb8'); });
+
   // =================================================================== BUILD ALL
   const CHAR = {};
   function buildCharacters() {
@@ -1034,6 +1077,9 @@ const GFX = (() => {
     CHAR.luminara = L({ outfit: 'cloak', top: P.cloak, trim: '#e0b04a', under: ['#3a2c2c', '#2a1e1e'], hair: P.hBrown, hairStyle: 'braid', item: 'lantern', eye: '#8a6a2a', tie: '#8a5a30' });
     CHAR.luminaraCloak = L({ outfit: 'cloak', top: P.cloak, trim: '#e0b04a', under: ['#3a2c2c', '#2a1e1e'], hair: P.hBrown, hairStyle: 'braid', eye: '#5a3a1e', tie: '#8a5a30' });
     CHAR.luminaraNoCloak = L({ outfit: 'tunic', top: ['#5a4a6a', '#3e3250', '#7a6a8a'], legs: ['#4a3a2a', '#3a2c20'], hair: P.hBrown, hairStyle: 'braid', eye: '#5a3a1e', tie: '#8a5a30', belt: '#6a4426' });
+    // Chapter Two: first thing in the morning (hair knotted and tangled), and the brisk market air (hood up)
+    CHAR.luminaraTangled = L({ outfit: 'cloak', top: P.cloak, trim: '#e0b04a', under: ['#3a2c2c', '#2a1e1e'], hair: P.hBrown, hairStyle: 'long', eye: '#5a3a1e' });
+    CHAR.luminaraHood = L({ outfit: 'cloak', top: P.cloak, trim: '#e0b04a', under: ['#3a2c2c', '#2a1e1e'], hair: P.hBrown, hairStyle: 'braid', item: 'lantern', eye: '#8a6a2a', tie: '#8a5a30', hat: 'hood', hatCol: P.cloak });
     CHAR.friend = L({ outfit: 'dress', top: ['#2c4a8a', '#1e3466', '#4a6ab0'], hair: P.hBlonde, hairStyle: 'wavy', flower: '#3a6ae0', eye: '#3a7ad8', pendant: '#3a6ae0' });
     CHAR.fredrick = L({ outfit: 'tunic', top: ['#3a7a4a', '#285a34', '#5a9a6a'], legs: ['#7a3a3a', '#5a2a2a'], hair: P.hRed, hairStyle: 'short', hat: 'bard', hatCol: ['#2a5a8a', '#1a3a5a', '#4a7aaa'], item: 'lute', beard: null, moustache: '#86391c' });
     CHAR.marigold = L({ outfit: 'dress', top: ['#c8603a', '#9a4426', '#e08a5a'], hair: P.hRed, hairStyle: 'bun', apron: true, skin: P.skinTan });
@@ -1057,6 +1103,25 @@ const GFX = (() => {
     CHAR.winston = L({ outfit: 'tunic', top: ['#e8e0d0', '#c0b8a8', '#ffffff'], legs: ['#4a3a2a', '#30261a'], hair: P.hDark, hairStyle: 'bald', beard: '#4a2e1e', apron: true, skin: P.skinDeep });
     CHAR.tilda = L({ outfit: 'dress', top: ['#7a4aa0', '#5a3478', '#9a6ac0'], hair: P.hBlack, hairStyle: 'bun', eye: '#5a3a1e' });
     CHAR.innkeeper = L({ outfit: 'dress', top: ['#7a3a2a', '#5a2a1e', '#9a5a4a'], hair: P.hBrown, hairStyle: 'bun', apron: true, skin: P.skinTan });
+
+    // ---- Chapter Two: Lesterfield
+    CHAR.lorden = L({ outfit: 'tunic', top: ['#7a3a3a', '#5a2a2a', '#9a5a5a'], legs: ['#4a3a2a', '#30261a'], hair: P.hBlack, hairStyle: 'short', moustache: '#221818', apron: true, skin: P.skinTan });
+    CHAR.maid = L({ outfit: 'dress', top: ['#5a7a9a', '#3e5a7a', '#7a9aba'], hair: P.hBrown, hairStyle: 'bun', apron: true });
+    CHAR.jorren = L({ outfit: 'tunic', top: ['#4a5a4a', '#344234', '#6a7a6a'], legs: ['#3a3a44', '#2a2a32'], hair: P.hDark, hairStyle: 'short', beard: '#5a4a40', collar: '#d8d0c0', eye: '#3a4a6a' });
+    CHAR.gus = L({ outfit: 'tunic', top: ['#ece6da', '#c8c0b0', '#fbf8f0'], legs: ['#5a4a3a', '#3e3226'], hair: P.hBrown, hairStyle: 'short', beard: '#55301a', apron: true, apronCol: '#6a4426', belt: '#3a2414', item: 'pitchfork', skin: P.skinTan });
+    CHAR.helena = L({ outfit: 'dress', top: ['#3a8a6a', '#2a6a4e', '#5aaa8a'], hair: P.hDark, hairStyle: 'long', eye: '#5a3a1e', pendant: '#e0b04a' });
+    CHAR.beatrice = L({ outfit: 'robe', top: ['#4a2a5a', '#341e42', '#6a4a7a'], trim: '#c8ccd8', hair: P.hGrey, hairStyle: 'bun', pendant: '#d8dce4', crow: true, skin: P.skinTan });
+    CHAR.bookkeeper = L({ outfit: 'robe', top: ['#6a5a3a', '#4a3e28', '#8a7a5a'], trim: '#a87a24', hair: P.hGrey, hairStyle: 'short', moustache: '#8e8a86', hat: 'beret', hatCol: ['#3a2a4a', '#2a1e36', '#5a4a6a'] });
+    CHAR.smith = L({ outfit: 'tunic', top: ['#5a5a6a', '#404050', '#7a7a8a'], legs: ['#3a3a44', '#2a2a32'], hair: P.hDark, hairStyle: 'bald', beard: '#30180e', apron: true, apronCol: '#5a3a22', skin: P.skinDeep });
+    CHAR.musicA = L({ outfit: 'tunic', top: ['#c8a030', '#9a7a20', '#e8c050'], legs: ['#5a3a6a', '#3e2a4a'], hair: P.hBlonde, hairStyle: 'short', hat: 'bard', hatCol: ['#8a2a3a', '#5a1a26', '#aa4a5a'], item: 'lute' });
+    CHAR.musicB = L({ outfit: 'tunic', top: ['#3a8a8a', '#2a6a6a', '#5aaaaa'], legs: ['#4a3a2a', '#30261a'], hair: P.hBlack, hairStyle: 'short', item: 'drum', skin: P.skinDeep });
+    CHAR.musicC = L({ outfit: 'dress', top: ['#b84a4a', '#8a3434', '#d86a6a'], hair: P.hRed, hairStyle: 'braid', tie: '#e0b04a', item: 'flute' });
+    CHAR.jamSeller = L({ outfit: 'dress', top: ['#8a3a6a', '#6a2a50', '#aa5a8a'], hair: P.hBlonde, hairStyle: 'bun', apron: true });
+    CHAR.trinketSeller = L({ outfit: 'robe', top: ['#2a6a7a', '#1e4e5a', '#4a8a9a'], trim: '#e0b04a', hair: P.hBlack, hairStyle: 'short', hat: 'cap', hatCol: ['#e0b04a', '#a87a24', '#fff0a0'], skin: P.skinDeep });
+    CHAR.townA = L({ outfit: 'tunic', top: ['#8a6a4a', '#6a4e34', '#aa8a6a'], legs: ['#3a4a3a', '#2a362a'], hair: P.hRed, hairStyle: 'short', hat: 'cap', hatCol: ['#3a5a3a', '#2a422a', '#5a7a5a'] });
+    CHAR.townB = L({ outfit: 'dress', top: ['#4a5a9a', '#34427a', '#6a7aba'], hair: P.hBrown, hairStyle: 'bun', skin: P.skinTan });
+    CHAR.kid3 = L({ outfit: 'tunic', top: ['#e07a2a', '#b85a1a', '#f09a4a'], legs: ['#4a4a6a', '#36364e'], hair: P.hDark, hairStyle: 'short', skin: P.skinTan });
+    CHAR.kid4 = L({ outfit: 'dress', top: ['#e8c040', '#c09a20', '#f8e070'], hair: P.hBlonde, hairStyle: 'braid', tie: '#c84a3a' });
 
     // great dragons for the skies over Dragonhold
     CHAR.wyrmRed = dragon(['#b8302a', '#7a1a18', '#e86a4a', '#f0c080'], 2.2, { eye: '#ffd040' });

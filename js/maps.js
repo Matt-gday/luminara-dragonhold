@@ -400,8 +400,234 @@ const MAPS = (() => {
     m.zone(0, 19, 30, 2, 'mistEdge', s => !s.flags.trailFound);
     m.zone(0, 27, 30, 2, 'awoo', s => s.flags.trailFound && !s.flags.deerSeen);
     m.zone(0, 35, 30, 2, 'sunShower', s => s.flags.deerSeen && !s.flags.sunShower);
-    m.exit(14, 43, 4, 1, null, null, { gate: 'toLesterfield' });
-    m.spawn('north', 14, 2, 'down');
+    m.exit(14, 43, 4, 1, 'lesterfield', 'arrive', { gate: 'toLesterfield' });
+    m.spawn('north', 14, 2, 'down'); m.spawn('south', 15, 41, 'up');
+    return m;
+  };
+
+  // =============================================================== CHAPTER TWO: LESTERFIELD
+  // Time of day matters here: afternoon on arrival, evening once the horses are at the stables, the next morning for the
+  // market. People and stalls appear with `if:` on the story flags.
+  const afternoon = s => !s.flags.gusPaid, evening = s => s.flags.gusPaid && !s.flags.morning, morning = s => !!s.flags.morning;
+  build.lesterfield = () => {
+    const m = B('lesterfield', 48, 36, 'grass', 301);
+    m.name = 'Lesterfield'; m.music = 'town'; m.particles = 'leaves';
+    for (let y = 0; y < 36; y++) for (let x = 0; x < 48; x++) if (GFX.hash(x, y, 31) < 0.14) m.set(x, y, 'leafy');
+    // streets of smooth, light-grey cobblestone
+    m.path([[22, 0], [22, 5]], 'path', 2);
+    m.fill(22, 5, 2, 24, 'cobble');                      // the main street
+    m.fill(24, 9, 12, 5, 'cobble');                      // in front of the tavern
+    m.fill(14, 15, 18, 9, 'cobble');                     // the market square
+    m.fill(32, 19, 16, 2, 'cobble');                     // east street: the bookshop, the inn and the stables
+    m.fill(3, 19, 11, 2, 'cobble'); m.fill(0, 19, 3, 2, 'path');   // west road
+    m.fill(38, 17, 4, 2, 'cobble');                      // inn steps
+    m.fill(38, 21, 2, 4, 'path'); m.fill(38, 25, 10, 8, 'path');   // the stable yard
+    // ---- buildings (overhanging, close together)
+    m.house('lsmithy', 14, 5, { w: 6, roofH: 2, wallH: 2, wall: 'stone', door: 3, windows: [0, 5], chimney: 1, roof: 'slate', sign: 'sword', signAt: 2, name: 'Weaponsmith', look: 'The weaponsmith. Blades and armour hang in the window.', act: 'smithyDoor' });
+    m.house('ltav', 25, 5, { w: 8, roofH: 2, wallH: 2, door: 2, windows: [0, 1, 4, 6, 7], chimney: 6, sign: 'tavern', signAt: 4, roof: 'red', flowers: true, name: 'Lesterfield Tavern', look: 'The Lesterfield Tavern. Loud conversation and the smell of fresh bread drift out.', enter: ['ltavern', 'door'] });
+    m.house('lh1', 35, 4, { w: 6, roofH: 2, wallH: 2, wall: 'wood', door: 2, windows: [0, 4, 5], chimney: 4, name: 'A house', look: 'A tall, narrow house leaning over the street.' });
+    m.house('lh2', 6, 9, { w: 6, roofH: 2, wallH: 2, door: 3, windows: [0, 1, 5], chimney: 1, roof: 'slate', name: 'A house', look: 'Window boxes full of late marigolds.' });
+    m.house('lh3', 7, 22, { w: 6, roofH: 2, wallH: 2, wall: 'wood', door: 2, windows: [0, 4, 5], chimney: 4, roof: 'red', name: 'A house', look: 'Somebody is baking. It smells of cinnamon.' });
+    m.house('lh4', 15, 26, { w: 5, roofH: 2, wallH: 2, door: 2, windows: [0, 4], chimney: 3, name: 'A house', look: 'A cat sleeps on the windowsill.' });
+    m.house('lh5', 25, 26, { w: 6, roofH: 2, wallH: 2, wall: 'stone', door: 3, windows: [0, 1, 5], roof: 'slate', name: 'A house', look: 'Grey stone, and a brass knocker shaped like a fish.' });
+    m.house('lh6', 31, 23, { w: 5, roofH: 2, wallH: 2, door: 2, windows: [0, 4], chimney: 1, roof: 'red', name: 'A house', look: 'Lace curtains, neatly drawn.' });
+    // the Enchanted Library: a narrow old shop between the market square and the inn, easy to walk straight past
+    m.house('llib', 32, 15, { w: 4, roofH: 2, wallH: 2, wall: 'wood', door: 1, windows: [2, 3], roof: 'slate', name: 'A dusty shop', look: 'A dusty shop window, piled high with old books.', act: 'libDoor' });
+    m.spr(GFX.signIcon('books'), 35, 17, { solid: false, dx: 2, dy: -6, id: 'libSign', name: 'The Enchanted Library', act: 'libDoor', if: s => s.flags.libNoticed });
+    m.house('linnH', 37, 13, { w: 8, roofH: 2, wallH: 2, door: 3, windows: [0, 1, 5, 6, 7], chimney: 6, sign: 'inn', signAt: 5, flowers: true, name: 'Lesterfield Inn', look: 'The Lesterfield Inn, warm and welcoming.', enter: ['linn', 'door'] });
+    m.house('lstab', 40, 21, { w: 7, roofH: 2, wallH: 2, wall: 'wood', door: 2, doorW: 2, windows: [0, 6], roof: 'thatch', sign: 'stables', signAt: 5, name: 'Lesterfield Inn Stables', look: 'The Lesterfield Inn Stables. It smells of hay and horses.', act: 'stableDoor' });
+    // ---- the weaponsmith at his anvil, straightening a long broadsword
+    m.spr(S.anvilSword, 18, 10, { fw: 2, id: 'anvilL', name: 'Anvil', look: 'A long broadsword, being straightened on the anvil.' });
+    // ---- the caravan, parked outside the tavern on arrival (horses still hitched)
+    const parked = (horse, gx, gy, o) => { const r = GFX.rig(horse, null, 'down'), tx = Math.round(gx / T) - 1;
+      return m.spr(r.c, tx, gy / T - 2, Object.assign({ fw: 2, fh: 2, dx: gx - r.ax - tx * T, dy: r.c.height - r.ay }, o)); };
+    const atTavern = s => s.flags.lArrived && !s.flags.gusPaid;
+    parked('horse', 27 * T, 12 * T, { id: 'lwagonMineC', name: 'Your Wagon', act: 'myWagonL', if: s => atTavern(s) && s.flags.shod });
+    parked('horseCream', 27 * T, 12 * T, { id: 'lwagonMineB', name: 'Your Wagon', act: 'myWagonL', if: s => atTavern(s) && !s.flags.shod });
+    parked('horseDark', 30 * T, 12 * T, { id: 'lwagonAld', name: "Aldric's Wagon", act: 'otherWagonL', if: atTavern });
+    parked('horseGrey', 33 * T, 12 * T, { id: 'lwagonRon', name: "Ronald's Wagon", act: 'otherWagonL', if: atTavern });
+    // ---- the stable yard: hay, a trough, and (once Gus has them) the wagons and horses
+    for (let x = 38; x <= 47; x++) if (x > 39) m.spr(S.fenceH, x, 33, { dy: 0 });
+    for (let y = 25; y < 33; y++) m.spr(S.fenceV, 47, y, { dy: 0 });
+    m.spr(S.hay, 45, 25, { dy: 0 }); m.spr(S.hay, 46, 26, { dy: 0 }); m.spr(S.trough, 38, 29, { fw: 2, id: 'troughL', name: 'Water Trough', look: 'Cool, clear water for the horses.' });
+    for (const [x, id] of [[39, 'ywagon1'], [42, 'ywagon2'], [45, 'ywagon3']]) m.spr(S.wagon, x, 31, { fw: 3, id, name: 'Wagon', look: 'One of the guild wagons, waiting in the stable yard.', if: s => s.flags.gusPaid && !s.flags.ch2Done });
+    m.npc({ id: 'yhorse1', char: 'horse', x: 41, y: 27, dir: 'left', name: 'Clover', act: 'yardHorse', horse: true, fw: 2, voice: 0.5, if: s => s.flags.gusPaid && s.flags.shod });
+    m.npc({ id: 'yhorse1b', char: 'horseCream', x: 41, y: 27, dir: 'left', name: 'Biscuit', act: 'yardHorse', horse: true, fw: 2, voice: 0.5, if: s => s.flags.gusPaid && !s.flags.shod });
+    m.npc({ id: 'yhorse2', char: 'horseDark', x: 44, y: 28, dir: 'right', name: 'Juniper', act: 'yardHorse', horse: true, fw: 2, voice: 0.5, if: s => s.flags.gusPaid });
+    m.npc({ id: 'yhorse3', char: 'horseGrey', x: 45, y: 30, dir: 'left', name: 'Bramble', act: 'yardHorse', horse: true, fw: 2, voice: 0.5, if: s => s.flags.gusPaid });
+    // ---- the market square: stalls and musicians come out in the morning
+    m.spr(S.stallTrinket, 15, 16, { fw: 3, id: 'stallTrinket', name: 'Trinket Stall', act: 'trinketStall', dx: -1, if: morning });
+    m.spr(S.stallJam, 20, 16, { fw: 3, id: 'stallJam', name: 'Jams & Conserves', act: 'jamStall', dx: -1, if: morning });
+    m.spr(S.stallFortune, 27, 16, { fw: 3, id: 'stallFortune', name: 'Fortunes Told', act: 'beatrice', dx: -1, if: morning });
+    m.spr(S.well, 22, 21, { fw: 2, id: 'wellL', name: 'Well', look: 'The town well. Somebody has dropped a ribbon down it.' });
+    [[14, 15], [31, 15], [14, 23], [31, 23], [24, 9], [35, 9], [38, 18]].forEach(([x, y]) => m.spr(S.lamp, x, y, { light: { r: 40, c: '255,220,140' }, dy: 1 }));
+    m.spr(S.barrel, 34, 10); m.spr(S.crate, 35, 11); m.spr(S.sack, 24, 13, { solid: false }); m.spr(S.flowerpot, 36, 18, { solid: false }); m.spr(S.flowerpot, 43, 18, { solid: false });
+    m.spr(S.sign, 24, 3, { id: 'signL', name: 'Signpost', look: '"Welcome to LESTERFIELD." Below it, in smaller letters: "Kraxenville — north, through the Dark Forest."' });
+    m.spr(S.sign, 2, 18, { id: 'signLW', name: 'Signpost', look: '"WOCKVILLE — west."' });
+    // ---- trees round the edges
+    m.keep(13, 4, 24, 26); m.keep(36, 3, 12, 31); m.keep(0, 17, 14, 6); m.keep(20, 0, 6, 6); m.keep(5, 8, 9, 6); m.keep(6, 21, 8, 6);
+    m.scatter((x, y, r) => m.tree(x, y, TREES[Math.floor(r() * TREES.length)]), 70, [0, 0, 48, 36], GRASS, 311, 2);
+    // ---- exits & spawns
+    m.zone(14, 18, 5, 2, 'trinketHug', s => s.flags.morning && !s.flags.helenaMet);
+    m.zone(32, 19, 5, 2, 'libNotice', s => s.flags.helenaMet && !s.flags.libNoticed);
+    m.zone(38, 24, 10, 2, 'stableEnd', s => s.flags.bookBought && !s.flags.ch2Done);
+    m.exit(22, 0, 2, 1, 'forest_bog', 'south', { gate: 'lesterNorth' });
+    m.exit(0, 19, 1, 2, null, null, { gate: 'lesterWest' });
+    m.spawn('north', 22, 2, 'down'); m.spawn('arrive', 23, 10, 'right'); m.spawn('tavern', 27, 9, 'down'); m.spawn('inn', 40, 18, 'down');
+    m.spawn('library', 33, 19, 'down'); m.spawn('yard', 42, 26, 'down');
+    // ---- people
+    m.npc({ id: 'smith', char: 'smith', x: 20, y: 10, dir: 'left', name: 'Weaponsmith', act: 'smith', color: '#5a5a6a', voice: 0.7 });
+    m.npc({ id: 'gus', char: 'gus', x: 43, y: 27, dir: 'down', name: 'Gus', act: 'gus', color: '#8a6a3a', voice: 0.85 });
+    m.npc({ id: 'aldricL', char: 'aldric', x: 29, y: 9, dir: 'down', name: 'Aldric', act: 'crewL', color: '#3a6a9a', voice: 1.05, if: s => s.flags.lArrived && !s.flags.tavIntro });
+    m.npc({ id: 'ronaldL', char: 'ronald', x: 31, y: 9, dir: 'down', name: 'Ronald', act: 'crewL', color: '#7a5a3a', voice: 0.7, if: s => s.flags.lArrived && !s.flags.tavIntro });
+    m.npc({ id: 'aldricY', char: 'aldric', x: 40, y: 26, dir: 'down', name: 'Aldric', act: 'crewL', color: '#3a6a9a', voice: 1.05, if: s => s.flags.morning && !s.flags.ch2Done });
+    m.npc({ id: 'ronaldY', char: 'ronald', x: 46, y: 28, dir: 'left', name: 'Ronald', act: 'crewL', color: '#7a5a3a', voice: 0.7, if: s => s.flags.morning && !s.flags.ch2Done });
+    m.npc({ id: 'trinket', char: 'trinketSeller', x: 16, y: 18, dir: 'down', name: 'Trinket Seller', act: 'trinketStall', color: '#2a6a7a', voice: 0.9, if: morning });
+    m.npc({ id: 'jamseller', char: 'jamSeller', x: 21, y: 18, dir: 'down', name: 'Jam Seller', act: 'jamStall', color: '#8a3a6a', voice: 1.2, if: morning });
+    m.npc({ id: 'beatrice', char: 'beatrice', x: 28, y: 18, dir: 'down', name: 'Madame Beatrice', act: 'beatrice', color: '#6a4a7a', voice: 0.6, if: morning });
+    m.npc({ id: 'musicA', char: 'musicA', x: 15, y: 21, dir: 'right', name: 'Lute Player', act: 'musician', color: '#a87a24', voice: 1.0, if: morning });
+    m.npc({ id: 'musicB', char: 'musicB', x: 26, y: 22, dir: 'down', name: 'Drummer', act: 'musician', color: '#2a6a6a', voice: 0.8, if: morning });
+    m.npc({ id: 'musicC', char: 'musicC', x: 30, y: 21, dir: 'left', name: 'Flute Player', act: 'musician', color: '#a83a3a', voice: 1.3, if: morning });
+    m.npc({ id: 'kid3', char: 'kid3', x: 19, y: 20, dir: 'right', name: 'Wren', act: 'lkids', color: '#c86a2a', wander: 3, voice: 1.7, if: morning });
+    m.npc({ id: 'kid4', char: 'kid4', x: 24, y: 19, dir: 'left', name: 'Bea', act: 'lkids', color: '#b8902a', wander: 3, voice: 1.8, if: morning });
+    m.npc({ id: 'townA', char: 'townA', x: 18, y: 13, dir: 'down', name: 'Townsman', act: 'townsfolk', color: '#6a4e34', wander: 2, voice: 0.85, if: s => !evening(s) });
+    m.npc({ id: 'townB', char: 'townB', x: 28, y: 20, dir: 'left', name: 'Townswoman', act: 'townsfolk', color: '#4a5a9a', wander: 2, voice: 1.15, if: s => !evening(s) });
+    return m;
+  };
+
+  // =============================================================== LESTERFIELD TAVERN (interior)
+  build.ltavern = () => {
+    const m = B('ltavern', 18, 12, 'wood', 303);
+    m.name = 'Lesterfield Tavern'; m.music = 'dawn'; m.interior = true;
+    m.fill(0, 0, 18, 1, 'wallTop'); m.fill(1, 1, 16, 2, 'wallPlaster'); m.fill(0, 0, 1, 12, 'wallTop'); m.fill(17, 0, 1, 12, 'wallTop'); m.fill(0, 11, 18, 1, 'wallTop'); m.set(8, 11, 'wood'); m.set(9, 11, 'wood');
+    m.set(14, 2, 'wood'); m.set(15, 2, 'wood');
+    m.spr(S.fireplace, 2, 2, { fw: 2, dy: 6, id: 'tfire', name: 'Fireplace', look: 'A roaring fire. Luminara loved a warm fire, especially during the colder months.', light: { r: 54, c: '255,170,80' } });
+    m.spr(S.window, 5, 1, { solid: false, dy: -2, wallDecor: true }); m.spr(S.window, 11, 1, { solid: false, dy: -2, wallDecor: true });
+    m.spr(S.stairsUp, 14, 1, { fw: 2, fh: 2, solid: false, dy: 0, id: 'tstairs', name: 'Stairs up', look: 'Narrow wooden stairs, up to the guest rooms.', noShadow: true, decal: true });
+    m.spr(S.stairsDown, 14, 8, { fw: 2, solid: false, decal: true, id: 'tcellar', name: 'Cellar steps', look: 'Steps down to the cellar.', noShadow: true, dy: 6 });
+    m.spr(S.counter, 7, 4, { fw: 4, id: 'tcounter', name: 'Front Bench', act: 'lorden' });
+    m.spr(S.mug, 8, 4, { solid: false, dx: 4, dy: -12, sortOff: 1 }); m.spr(S.mug, 10, 4, { solid: false, dx: 8, dy: -12, sortOff: 1 });
+    m.spr(S.table, 3, 6, { fw: 2, id: 'fireTable', name: 'Table by the Fire', act: 'fireTable' });
+    m.spr(S.stewBowl, 3, 6, { solid: false, dx: 10, dy: -12, sortOff: 1, if: s => s.flags.stewEaten });
+    m.spr(S.chairFront, 2, 6, { dx: 2 }); m.spr(S.chairFront, 5, 6, { dx: 2 });
+    m.spr(S.table, 10, 8, { fw: 2 }); m.spr(S.mug, 10, 8, { solid: false, dx: 6, dy: -13, sortOff: 1 }); m.spr(S.mug, 11, 8, { solid: false, dx: 6, dy: -13, sortOff: 1 });
+    m.spr(S.table, 4, 9, { fw: 2 }); m.spr(S.candle, 4, 9, { solid: false, dx: 12, dy: -14, sortOff: 1, light: { r: 24, c: '255,200,120' } });
+    m.spr(S.barrel, 1, 9); m.spr(S.barrel, 16, 5); m.spr(S.plant, 16, 9);
+    m.exit(8, 11, 2, 1, 'lesterfield', 'tavern');
+    m.exit(14, 2, 2, 1, 'jroom', 'stairs');
+    m.exit(14, 9, 2, 1, 'lcellar', 'stairs');
+    m.spawn('door', 8, 10, 'up'); m.spawn('stairs', 14, 3, 'down'); m.spawn('cellar', 13, 9, 'left');
+    m.npc({ id: 'lorden', char: 'lorden', x: 9, y: 3, dir: 'down', name: 'Lorden', act: 'lorden', color: '#7a3a3a', voice: 0.8 });
+    m.npc({ id: 'maid', char: 'maid', x: 13, y: 5, dir: 'left', name: 'Kitchen Maid', act: 'maid', color: '#3e5a7a', voice: 1.25 });
+    m.npc({ id: 'patron1', char: 'townA', x: 9, y: 9, dir: 'right', name: 'Patron', act: 'patrons', color: '#6a4e34', voice: 0.8 });
+    m.npc({ id: 'patron2', char: 'townB', x: 12, y: 9, dir: 'left', name: 'Patron', act: 'patrons', color: '#4a5a9a', voice: 1.1 });
+    m.npc({ id: 'aldricT', char: 'aldric', x: 3, y: 9, dir: 'right', name: 'Aldric', act: 'crewL', color: '#3a6a9a', voice: 1.05, if: s => s.flags.cellarDone && !s.flags.gusPaid });
+    m.npc({ id: 'ronaldT', char: 'ronald', x: 6, y: 9, dir: 'left', name: 'Ronald', act: 'crewL', color: '#7a5a3a', voice: 0.7, if: s => s.flags.cellarDone && !s.flags.gusPaid });
+    return m;
+  };
+
+  // =============================================================== THE TAVERN CELLAR
+  build.lcellar = () => {
+    const m = B('lcellar', 14, 10, 'stone', 305);
+    m.name = 'Tavern Cellar'; m.music = 'forest'; m.interior = true;
+    m.fill(0, 0, 14, 1, 'wallTop'); m.fill(1, 1, 12, 2, 'wallStone'); m.fill(0, 0, 1, 10, 'wallTop'); m.fill(13, 0, 1, 10, 'wallTop'); m.fill(0, 9, 14, 1, 'wallTop');
+    m.set(1, 2, 'stone'); m.set(2, 2, 'stone');
+    m.spr(S.stairsUp, 1, 1, { fw: 2, fh: 2, solid: false, decal: true, noShadow: true, id: 'cstairs', name: 'Steps up', look: 'Steps back up to the tavern.' });
+    m.spr(S.wineRack, 5, 1, { fw: 4, solid: false, wallDecor: true, dy: 2, id: 'wineRack', name: 'Wine Rack', look: 'Expensive wines lined the shelves of a wine rack that covered an entire wall of the room.' });
+    m.spr(S.crate, 1, 6); m.spr(S.crate, 2, 7); m.spr(S.crate, 1, 8); m.spr(S.barrel, 3, 8);
+    // the ale corner, bottom right; the three new barrels end up here
+    for (const [x, y] of [[12, 6], [12, 7], [12, 8], [11, 8]]) m.spr(S.barrel, x, y, { id: 'ale' + x + y, name: 'Ale', look: 'Barrels of ale, stacked in the corner.' });
+    for (const [x, y] of [[10, 8], [11, 7], [10, 7]]) m.spr(S.barrel, x, y, { if: s => s.flags.cellarDone, id: 'newAle' + x + y, name: 'Ale', look: 'The barrels from Kraxenville, snug in the ale corner.' });
+    for (const [x, y] of [[5, 5], [6, 6], [4, 7]]) m.spr(S.barrel, x, y, { if: s => !s.flags.cellarDone, id: 'cbarrel' + x + y, name: 'Barrels from Kraxenville', act: 'cellarBarrels' });
+    m.spr(S.candle, 9, 3, { solid: false, light: { r: 40, c: '255,190,110' } });
+    m.exit(1, 2, 2, 1, 'ltavern', 'cellar');
+    m.spawn('stairs', 2, 3, 'down');
+    m.npc({ id: 'aldricC', char: 'aldric', x: 7, y: 5, dir: 'left', name: 'Aldric', act: 'crewL', color: '#3a6a9a', voice: 1.05, if: s => !s.flags.cellarDone });
+    m.npc({ id: 'ronaldC', char: 'ronald', x: 3, y: 5, dir: 'right', name: 'Ronald', act: 'crewL', color: '#7a5a3a', voice: 0.7, if: s => !s.flags.cellarDone });
+    return m;
+  };
+
+  // =============================================================== JORREN'S ROOM (top of the tavern stairs)
+  build.jroom = () => {
+    const m = B('jroom', 12, 9, 'wood', 307);
+    m.name = 'Upstairs at the Tavern'; m.music = 'dawn'; m.interior = true;
+    m.fill(0, 0, 12, 1, 'wallTop'); m.fill(1, 1, 10, 2, 'wallPlaster'); m.fill(0, 0, 1, 9, 'wallTop'); m.fill(11, 0, 1, 9, 'wallTop'); m.fill(0, 8, 12, 1, 'wallTop'); m.set(5, 8, 'wood'); m.set(6, 8, 'wood');
+    m.spr(S.window, 3, 1, { solid: false, dy: -2, wallDecor: true });
+    m.spr(S.doorIn, 8, 2, { solid: false, wallDecor: true, dy: -12, id: 'guestDoor', name: 'Guest Room', act: 'guestDoor' });
+    m.spr(S.tableSmall, 5, 4, { dx: 6, id: 'jtable', name: 'Small Table', look: 'Papers, neatly organised, and a pipe.' });
+    m.spr(S.papers, 5, 4, { solid: false, dx: 6, dy: -12, sortOff: 1 });
+    m.obj({ img: S.pipe, x: 6, y: 4, solid: false, dx: 4, dy: -12, sortOff: 2, smoke: [6 * 16 + 9, 4 * 16 + 2] });
+    m.spr(S.chairFront, 4, 4, { dx: 6, dy: -2 });
+    m.spr(S.bookPile, 1, 3); m.spr(S.chest, 10, 6);
+    m.exit(5, 8, 2, 1, 'ltavern', 'stairs');
+    m.spawn('stairs', 5, 7, 'up');
+    m.npc({ id: 'jorren', char: 'jorren', x: 4, y: 3, dir: 'down', name: 'Jorren', act: 'jorren', color: '#4a5a4a', voice: 0.75 });
+    return m;
+  };
+
+  // =============================================================== LESTERFIELD INN (ground floor)
+  build.linn = () => {
+    const m = B('linn', 18, 12, 'wood', 309);
+    m.name = 'Lesterfield Inn'; m.music = 'dawn'; m.interior = true;
+    m.fill(0, 0, 18, 1, 'wallTop'); m.fill(1, 1, 16, 2, 'wallPlaster'); m.fill(0, 0, 1, 12, 'wallTop'); m.fill(17, 0, 1, 12, 'wallTop'); m.fill(0, 11, 18, 1, 'wallTop'); m.set(8, 11, 'wood'); m.set(9, 11, 'wood');
+    m.set(1, 2, 'wood'); m.set(2, 2, 'wood');
+    m.spr(S.stairsUp, 1, 1, { fw: 2, fh: 2, solid: false, decal: true, noShadow: true, id: 'istairs', name: 'Stairs up', look: 'Stairs up to the guest rooms.' });
+    m.spr(S.fireplace, 14, 2, { fw: 2, dy: 6, id: 'ifire', name: 'Fireplace', look: 'A cosy fire crackles in the hearth.', light: { r: 50, c: '255,170,80' } });
+    m.spr(S.window, 5, 1, { solid: false, dy: -2, wallDecor: true }); m.spr(S.window, 11, 1, { solid: false, dy: -2, wallDecor: true });
+    m.spr(S.counter, 7, 4, { fw: 4, id: 'icounter', name: 'Front Bench', act: 'gwen' });
+    m.spr(S.candle, 7, 4, { solid: false, dx: 4, dy: -14, sortOff: 1, light: { r: 26, c: '255,200,120' } });
+    m.spr(S.rug, 7, 7, { fw: 3, fh: 2, solid: false, decal: true });
+    m.spr(S.table, 3, 7, { fw: 2, id: 'itable1', name: 'Table', look: 'A table by the window, set for supper.' });
+    m.spr(S.table, 12, 8, { fw: 2, id: 'itable2', name: 'Table', look: 'A long table, worn smooth.' });
+    m.spr(S.chairFront, 2, 7, { dx: 2 }); m.spr(S.chairFront, 5, 7, { dx: 2 }); m.spr(S.chairFront, 11, 8, { dx: 2 });
+    m.spr(S.plant, 16, 9); m.spr(S.barrel, 1, 9);
+    m.exit(8, 11, 2, 1, 'lesterfield', 'inn', { gate: 'innDoor' });
+    m.exit(1, 2, 2, 1, 'lroom', 'door', { gate: 'innStairs' });
+    m.spawn('door', 8, 10, 'up'); m.spawn('stairs', 2, 3, 'down');
+    m.npc({ id: 'gwen', char: 'friend', x: 9, y: 3, dir: 'down', name: 'Gwendolyn', nameFn: true, act: 'gwen', color: '#3a7ad8', voice: 1.3 });
+    m.npc({ id: 'aldricI', char: 'aldric', x: 12, y: 9, dir: 'up', name: 'Aldric', act: 'crewL', color: '#3a6a9a', voice: 1.05, if: s => s.flags.gusPaid && !s.flags.morning });
+    m.npc({ id: 'ronaldI', char: 'ronald', x: 14, y: 9, dir: 'up', name: 'Ronald', act: 'crewL', color: '#7a5a3a', voice: 0.7, if: s => s.flags.gusPaid && !s.flags.morning });
+    m.npc({ id: 'guest1', char: 'townB', x: 4, y: 9, dir: 'up', name: 'Guest', act: 'innGuest', color: '#4a5a9a', voice: 1.1 });
+    return m;
+  };
+
+  // =============================================================== LUMINARA'S GUEST ROOM AT THE INN
+  build.lroom = () => {
+    const m = B('lroom', 12, 9, 'wood', 311);
+    m.name = 'Your Room at the Inn'; m.music = 'dawn'; m.interior = true;
+    m.fill(0, 0, 12, 1, 'wallTop'); m.fill(1, 1, 10, 2, 'wallPlaster'); m.fill(0, 0, 1, 9, 'wallTop'); m.fill(11, 0, 1, 9, 'wallTop'); m.fill(0, 8, 12, 1, 'wallTop'); m.set(5, 8, 'wood'); m.set(6, 8, 'wood');
+    m.spr(S.window, 3, 1, { solid: false, dy: -2, wallDecor: true });
+    m.spr(S.rugBlue, 4, 5, { fw: 2, fh: 2, solid: false, decal: true, dy: 4 });
+    m.spr(S.bed, 1, 3, { fh: 2, dx: -2, id: 'ibed', name: 'Bed', act: 'innBed' });
+    m.spr(S.bookshelf, 5, 2, { fw: 2, id: 'bookshelf', name: 'Bookshelf', act: 'bookshelf', dy: 0 });
+    m.spr(S.tableSmall, 9, 4, { dx: 4, id: 'roomTable', name: 'Small Table', act: 'roomTable' });
+    m.spr(S.quill, 9, 4, { solid: false, dx: 4, dy: -14, sortOff: 1 });
+    m.spr(GFX.ICONS.paper, 9, 4, { solid: false, dx: 10, dy: -15, sortOff: 1, if: s => !s.flags.mapCopied && !s.inv.includes('paper') && !s.inv.includes('mapPaper') });
+    m.spr(GFX.ICONS.lanternLit, 9, 4, { solid: false, dx: 12, dy: -20, sortOff: 2, id: 'roomLantern', name: 'Your Lantern', act: 'roomLantern', light: { r: 46, c: '255,210,120' }, if: s => s.flags.lanternOnTable });
+    m.spr(S.aethBook, 9, 4, { solid: false, dx: 1, dy: -12, sortOff: 3, id: 'aethBook', name: 'The Book of Aetheryon', act: 'aethBook', if: s => s.flags.aethRead && !s.flags.bookShelved });
+    m.spr(S.chairFront, 8, 4, { dx: 6, dy: -2 });
+    m.spr(S.chest, 10, 7); m.spr(S.plant, 1, 7);
+    m.exit(5, 8, 2, 1, 'linn', 'stairs', { gate: 'roomDoor' });
+    m.spawn('door', 5, 7, 'up'); m.spawn('bed', 2, 6, 'up');
+    return m;
+  };
+
+  // =============================================================== THE ENCHANTED LIBRARY (bookshop)
+  build.library = () => {
+    const m = B('library', 14, 10, 'wood', 313);
+    m.name = 'The Enchanted Library'; m.music = 'wonder'; m.interior = true;
+    m.fill(0, 0, 14, 1, 'wallTop'); m.fill(1, 1, 12, 2, 'wallWood'); m.fill(0, 0, 1, 10, 'wallTop'); m.fill(13, 0, 1, 10, 'wallTop'); m.fill(0, 9, 14, 1, 'wallTop'); m.set(6, 9, 'wood'); m.set(7, 9, 'wood');
+    m.spr(S.bookshelf, 1, 2, { fw: 2, dy: 0, id: 'lshelf1', name: 'Bookshelf', act: 'libShelf' });
+    m.spr(S.bookshelf, 9, 2, { fw: 2, dy: 0, id: 'lshelf2', name: 'Bookshelf', act: 'libShelf' });
+    m.spr(S.window, 5, 1, { solid: false, dy: -2, wallDecor: true }); m.spr(S.window, 12, 1, { solid: false, dy: -2, wallDecor: true });
+    for (const [x, y] of [[1, 6], [2, 7], [11, 6], [12, 7], [10, 8], [3, 8]]) m.spr(S.bookPile, x, y, { id: 'pile' + x + y, name: 'A pile of books', act: 'libShelf' });
+    m.spr(S.counter, 5, 4, { fw: 4, id: 'lcounter', name: 'Counter', look: 'A counter heaped with second-hand books.' });
+    m.spr(S.lockedBook, 7, 4, { solid: false, dx: 2, dy: -12, sortOff: 1, id: 'lockedBook', name: 'A Locked Book', act: 'lockedBook', if: s => !s.flags.bookBought });
+    m.spr(S.candle, 5, 4, { solid: false, dx: 4, dy: -14, sortOff: 1, light: { r: 30, c: '255,200,120' } });
+    m.exit(6, 9, 2, 1, 'lesterfield', 'library');
+    m.spawn('door', 6, 8, 'up');
+    m.npc({ id: 'bookkeeper', char: 'bookkeeper', x: 7, y: 3, dir: 'down', name: 'The Bookkeeper', act: 'bookkeeper', color: '#6a5a3a', voice: 0.8 });
+    m.npc({ id: 'helenaL', char: 'helena', x: 11, y: 5, dir: 'up', name: 'Helena', act: 'helena', color: '#2a6a4e', voice: 1.25, if: s => s.flags.helenaMet && !s.flags.bookOpened });
     return m;
   };
 

@@ -1,4 +1,4 @@
-# Where things stand (handover, 20 Nov 2026)
+# Where things stand (handover, 23 Nov 2026)
 
 ## Finished and live (what Lisa can play)
 - **Chapter One, "The Light-Bearer"** (book chapters 1–2), rebuilt from Lisa's book. Main story, six side stories,
@@ -31,7 +31,7 @@
 - **Recent fixes:** black bars after the credits, the dark strip on the title, the hook-and-line hints (Fredrick's
   string now snaps on camera), the guild door colour in hints, empty-purse lines.
 
-## Half done: Chapter Two, "The Dark Forest" (hidden preview)
+## Built, waiting for Matt's play-test: Chapter Two, "The Dark Forest" (hidden preview)
 Design: `docs/chapter-2-plan.md` (four stages, decisions agreed with Matt, book typo list).
 **Hidden from Lisa** with `preview: true` in `js/ch2.js`. To see it, open the game once with `?preview`, then choose
 **Start at Chapter Two** on the title (or carry on from a save that finished Chapter One).
@@ -44,18 +44,31 @@ Design: `docs/chapter-2-plan.md` (four stages, decisions agreed with Matt, book 
     lantern at the waymarker (further with the sunstone).
   - "Awooooo…" and the upright deer; a sun shower.
   - A finished Chapter One save carries on into Chapter Two when preview is on.
-- **Stage 1 ends at a placeholder:** the bog's south exit says "Lesterfield lies just beyond the trees. (The rest of
-  Chapter Two is still being written!)". The quest "The Dark Forest" can't complete until Stage 2 adds Lesterfield.
-- **Stages 2–4 are designed but not built:**
-  - Lesterfield: tavern, cellar puzzle, Jorren, the key changing shape, rabbit stew, Gus and the stables, silver coins.
-  - The Inn: Gwendolyn, the bookshelf, the Book of Aetheryon, Kalora's map copied by lantern light.
-  - Market Morning: Helena, Madame Beatrice, plum jam, the musicians' song, the Enchanted Library; then the chapter end.
+- **Stages 2–4 built (23 Nov), the whole chapter, about 30–40 minutes:**
+  - **Lesterfield (book ch4):** the weaponsmith and his broadsword; the tavern, Lorden, the cellar barrel puzzle
+    (heavy barrels roll until stopped; one-time tip), Lorden pays the guild wage (6 silver; silver coins are new: 10
+    copper = 1 silver); Jorren upstairs (the test, the key changes shape, the letter for the guild master); rabbit stew
+    by the fire; Gus at the stables (3 silver), and evening falls.
+  - **The Inn (book ch5):** Gwendolyn (1 silver), the guest room, three books (the Survival Guide is the main one),
+    dinner, The Book of Aetheryon, sleep; in the night the hidden map signed Kalora, copied against the lit lantern
+    (paper from the table), the map back in the book and the book on the shelf; morning: tangled hair (use the comb),
+    take the lantern, a goodbye hug for Gwen.
+  - **Market Morning (book ch6):** hood up in the brisk air; musicians (three verses of the Song of Aetheryon); the
+    trinket stall and the blue stone necklace; Helena's hug from behind; Madame Beatrice and her crow (1 silver);
+    plum jam (blackberry sold out); the bookshop missed on the first pass (only a dusty shop window until after the
+    stalls); the bookkeeper, the key changes shape again and opens the little agate book (1 silver); Helena carries
+    it to the stables; end of chapter, summary, credits, "Next: Chapter Three — The Quest (coming soon)".
+  - Side stories: The Lumina, The Owls, A Good Read, Madame Beatrice, Plum Jam, The Song of Aetheryon.
+  - The quest log puts this chapter's quests first and folds earlier chapters' finished quests under one button.
+    The pause menu's Chapter Summary asks which chapter once more than one is finished.
+  - Tested: the whole chapter in order (`tests/ch2play.js`), out of order with reloads and the cellar puzzle played
+    by clicking (`tests/ch2order.js`), reachability of every new place at each time of day, screenshots.
 
 ## Known bugs and rough edges
-1. **Chapter Two placeholder ending** (above). Expected until Stage 2.
-2. **Quest log clutter in Chapter Two:** all of Chapter One's finished quests are still listed under Chapter Two's.
-   Group or collapse quests by chapter before Chapter Two goes live.
-3. **The pause menu's "Chapter Summary"** only knows Chapter One. Make it list each finished chapter.
+1. **Chapter Two needs a human play-test** before it goes live (pacing, the cellar puzzle, the night at the inn).
+2. Lesterfield's horses and wagons are simple: the wagons sit in the stable yard overnight without horses (the
+   horses stand in the yard). Hitching up happens off screen, in Chapter Three's opening line.
+3. *(fixed)* Quest log grouping by chapter, and a Chapter Summary for each finished chapter.
 4. **Letterbox bars:** on screens that aren't a matching 16:9 size, there are thin black bars (pixel-perfect scaling).
    This is by design. Possible improvements: colour the bars, or show more of the world on wider screens.
 5. **Only emulated phones have been tested** (Playwright's iPhone 13 landscape), not a real phone or iPad.
@@ -73,24 +86,11 @@ Design: `docs/chapter-2-plan.md` (four stages, decisions agreed with Matt, book 
    - The `deep_forest` check in `loadMap`.
 
 ## Next steps, in priority order
-1. **Matt play-tests Chapter Two Stage 1** with `?preview` and gives feedback (pacing, the flint game, the mist).
-2. **Build Stage 2, Lesterfield** (book ch4), following the plan:
-   - Silver coins (10 copper = 1 silver). Lorden pays the guild wage, 6 silver.
-   - The cellar push puzzle, with a one-time tip.
-   - Jorren's test (the hair in the chest). The key changes shape: new icon and journal entry. The letter for the guild master.
-   - Rabbit stew by the fire.
-   - Gus at the stables: 3 silver. He asks about the upright deer.
-   - Replace the placeholder exit with the Lesterfield map and the "Delivery to Lesterfield" quest.
-3. **Build Stage 3, the Inn** (book ch5): Gwendolyn (1 silver), the three books, dinner, the Book of Aetheryon,
-   Kalora's map found at night and copied against the lit lantern, morning, the goodbye hug.
-4. **Build Stage 4, Market Morning** (book ch6): Helena's hug, the blue stone necklace, Madame Beatrice (1 silver),
-   plum jam, the musicians' song verses, the bookshop "missed on the first pass", the key opening the book (1 silver),
-   Helena carrying the book to the stables. Then the chapter end: summary, credits, `ch2Done`, "Next: Chapter Three".
-5. **Release Chapter Two:**
-   - Remove `preview: true`.
-   - Fix the quest log grouping and the chapter summary menu.
-   - Run every check, and test that a save that finished Chapter One moves on to Chapter Two.
-   - Update the README.
+1. **Matt play-tests the whole of Chapter Two** with `?preview` → **Start at Chapter Two**, and gives feedback.
+2. **Release Chapter Two** (only when Matt says so):
+   - Remove `preview: true` in `js/ch2.js`.
+   - Run every check, and test that a save that finished Chapter One moves on to Chapter Two (`tests/ending.js`).
+   - Update the README's chapter table.
 6. **Plan Chapter Three** (book 7–8: the road blocked, bandits, Savaric, the hatchlings, Henry's quest, the cottage and
    "Hackoola Baloo") in `docs/chapter-3-plan.md`, in the same style.
 7. **Tidy the old first-draft code** listed above.

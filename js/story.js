@@ -13,6 +13,7 @@ const STORY = (() => {
   const LEAVES = [];   // ids of golden leaves placed in the world (for Old Maud's side story)
 
   function register(ch) {
+    for (const q of Object.values(ch.quests || {})) q.ch = ch.n;   // which chapter each quest belongs to (the quest log groups them)
     Object.assign(ITEMS, ch.items || {}); Object.assign(QUESTS, ch.quests || {});
     Object.assign(ACT, ch.act || {}); Object.assign(USE, ch.use || {}); Object.assign(COMBOS, ch.combos || {});
     Object.assign(GATES, ch.gates || {}); Object.assign(ENTRIES, ch.journal || {}); Object.assign(SPEAKERS, ch.speakers || {});
@@ -89,6 +90,9 @@ const STORY = (() => {
     cottage: { hillside: [6, 9] }, hillside: { cottage: [14, 6], town: [14, 33] },
     town: { hillside: [19, 0], guild: [24, 13], cauldron: [10, 30], road: [12, 41] }, guild: { town: [7, 10] }, cauldron: { town: [7, 10] },
     road: { town: [14, 0], brushwood: [14, 43] }, brushwood: { road: [16, 0] },
+    lesterfield: { forest_bog: [22, 0], ltavern: [27, 8], linn: [40, 16], library: [33, 18] },
+    ltavern: { lesterfield: [8, 11], lcellar: [14, 9], jroom: [14, 2] }, lcellar: { ltavern: [1, 2] }, jroom: { ltavern: [5, 8] },
+    linn: { lesterfield: [8, 11], lroom: [1, 2] }, lroom: { linn: [5, 8] }, library: { lesterfield: [6, 9] },
   };
   function route(from, to) {
     if (from === to) return null;
@@ -99,7 +103,7 @@ const STORY = (() => {
     return n;
   }
   function goal() { return chapter().goal(); }
-  function objective() { return goal()[0]; }
+  function objective() { return goal()[0].replace(/{friend}/g, G.S.friendName); }
   function compass(mapId) {
     const g = goal(); if (!g[1]) return null;
     if (g[1] === mapId) return { x: g[2], y: g[3] };
@@ -134,7 +138,7 @@ const STORY = (() => {
       if (d.done(s)) h += `<li class="ok">✓ <b>${d.title}</b> — ${fr(d.yes)}</li>`;
       else h += `<li class="no">✗ <b>${d.title}</b> — ${fr(d.no)} <span class="miss">Missed: ${d.miss}</span></li>`;
     }
-    h += `</ul><h4>Your Journey</h4><p>Level ${s.lvl} · ${s.xp} experience · ${s.leaves.length} of ${LEAVES.length} golden leaves · ${s.coins} copper · played ${mins} min</p>`;
+    h += `</ul><h4>Your Journey</h4><p>Level ${s.lvl} · ${s.xp} experience · ${s.leaves.length} of ${LEAVES.length} golden leaves · ${G.money(s.coins)} · played ${mins} min</p>`;
     h += done < sides.length ? `<p class="dim">Want to find what you missed? Start a new game in another save slot from <b>Players &amp; Saves</b>.</p>` : `<p class="dim">Every side story found. What a true Light-Bearer!</p>`;
     return h + '</div>';
   }
