@@ -3777,7 +3777,7 @@ const STORY = (() => {
     const f = F(); if (f.cellarDone) return;
     await G.tip('heave');
     await G.cellarPuzzle();
-    f.cellarDone = true; G.refresh(); G.sfx('done'); G.addXP(15);
+    f.cellarDone = true; G.sfx('done'); G.addXP(15);   // (no refresh yet: Aldric and Ronald stay for their lines)
     await nar('The crew heaved the heavy barrels over to the corner with the rest of the ale.');
     await say('ronaldC', 'I doubt my back will ever be the same.');
     await say('aldricC', 'You said that in Brushwood, Ron.');
@@ -3789,6 +3789,7 @@ const STORY = (() => {
     await say('lordenC', 'Come up to the front bench if you need anything.');
     await G.walk('lordenC', 2, 3, 60); G.removeNPC('lordenC');
     if (!f.jorrenDone) await think('Now, the strongbox. Jorren must be somewhere in the tavern.');
+    G.refresh();   // Aldric and Ronald have gone back up to the wagons
   };
   ACT.lorden = async () => {
     const f = F();
@@ -4076,8 +4077,14 @@ const STORY = (() => {
     f.mapReturned = true;
     await think('And now the book goes back on the shelf.');
   }
+  // The book, the paper and the lantern all sit on this small table, so whichever a player clicks (or walks up to and
+  // presses the button at), the table does what comes next with the things on it.
   ACT.roomTable = async () => {
     const f = F();
+    if (f.morning && f.lanternOnTable) return ACT.roomLantern();
+    if (f.slept && !f.morning && !f.mapFound) return ACT.aethBook();
+    if (f.mapCopied && !f.bookShelved) return ACT.aethBook();
+    if (f.mapFound && !f.mapCopied && has('mapPaper')) return USE.roomLantern('mapPaper');
     if (f.mapFound && !f.mapCopied && !has('paper') && !has('mapPaper')) {
       await nar('There were letter-writing tools and paper on the table in her room, so she could draw a copy of the map to bring with her.');
       G.give('paper'); G.refresh(); return;
@@ -4103,7 +4110,7 @@ const STORY = (() => {
     if (item === 'paper') { await think(has('kaloraMap') ? 'The map goes behind the paper, against the glass.' : 'Nothing to trace yet.'); return true; }
     return false;
   };
-  USE.roomTable = async (item) => USE.roomLantern(item);
+  USE.roomTable = async (item) => (F().mapCopied && (item === 'kaloraMap' || item === 'mapPaper')) ? USE.aethBook(item) : USE.roomLantern(item);
   COMBOS['kaloraMap+paper'] = async () => { G.take('kaloraMap', true); G.take('paper', true); G.sfx('combine'); G.give('mapPaper', true); G.notice('Laid the paper over the <b>map</b>', 'kaloraMap', { kind: 'item', desc: ITEMS.mapPaper.desc }); await think("In this dim light, I can't see the lines through the paper. I need light behind it."); };
   SELF.kaloraMap = async () => think('The path winds deep into the Dark Forest. And that signature: Kalora.');
   SELF.mapCopy = async () => think('My copy of the hidden map. It leads into the Dark Forest, where travellers rarely venture.');
@@ -4951,8 +4958,17 @@ const G = (() => {
       let x = it.x, y = it.y, w = it.w, h = it.h;
       if (it.type === 'npc') { y -= 20; h += 20; }
       if (it.type === 'obj' && it.o.img && !it.o.invisible && !it.o.decal) { const ih = it.o.img.height; const top = (it.o.y + it.o.fh) * T - ih + (it.o.dy || 0); if (top < y) { h += y - top; y = top; } }
-      if (wx >= x - 2 && wx <= x + w + 2 && wy >= y - 2 && wy <= y + h + 2) {
-        const d = Math.abs(wx - (x + w / 2)) + Math.abs(wy - (y + h)) * 0.5 + (it.type === 'npc' ? -20 : 0) + (it.o && it.o.kind === 'house' && !it.o.door ? 30 : 0);
+      // a small loose thing sitting on furniture (a book or lantern on a table) is hit on its own drawn pixels, even where
+      // they stick out past its tile, and wins over the furniture under it
+      const o = it.o;
+      let onPixels = false;
+      if (o && o.img && !o.solid && !o.decal && !o.invisible && o.kind !== 'house') {
+        const ix = o.x * T + (o.dx != null ? o.dx : Math.round((o.fw * T - o.img.width) / 2)), iy = (o.y + o.fh) * T - o.img.height + (o.dy || 0);
+        onPixels = wx >= ix - 1 && wx <= ix + o.img.width + 1 && wy >= iy - 1 && wy <= iy + o.img.height + 1;
+      }
+      if (onPixels || (wx >= x - 2 && wx <= x + w + 2 && wy >= y - 2 && wy <= y + h + 2)) {
+        let d = Math.abs(wx - (x + w / 2)) + Math.abs(wy - (y + h)) * 0.5 + (it.type === 'npc' ? -20 : 0) + (it.o && it.o.kind === 'house' && !it.o.door ? 30 : 0);
+        if (onPixels) d = -30 - (o.sortOff || 0);
         if (d < bd) { bd = d; best = it; }
       }
     }
@@ -5695,7 +5711,9 @@ const G = (() => {
     if (e) return { name: e.def ? (e.def.nameFn ? S.friendName : e.name) : e.name, color: e.color || (e.def && e.def.color) || '#7a5530', voice: e.voice || 1, ent: e };
     const extra = STORY.SPEAKERS && STORY.SPEAKERS[who];
     if (extra) return Object.assign({ ent: null }, extra);
-    return { name: who, color: '#7a5530', voice: 1, ent: null };
+    // stand-ins for someone in another scene ('aldricC', 'gwenR'…): if one has gone, speak as the person themselves
+    if (/[a-z][A-Z]$/.test(who)) return speakerInfo(who.slice(0, -1));
+    return { name: who.charAt(0).toUpperCase() + who.slice(1), color: '#7a5530', voice: 1, ent: null };
   }
   async function say(who, text, opts = {}) { await flushNotices(); return sayNow(who, text, opts); }
   function sayNow(who, text, opts = {}) {
@@ -5809,9 +5827,17 @@ const G = (() => {
       return;
     }
     if (arrow) arrow.remove();
-    let below = py - bh - 16 < 4;
-    if (below) py = py + 40 * scale;
     const cx = Math.max(bw / 2 + 6, Math.min(W - bw / 2 - 6, px));
+    // keep clear of the goal line and the place name at the top: if the bubble would cover them, it goes below the speaker
+    let topLimit = 4;
+    const sr = stage.getBoundingClientRect();
+    for (const id of ['objective', 'where']) {
+      const el = $(id); if (!el || el.style.display === 'none' || !el.offsetHeight) continue;
+      const r = el.getBoundingClientRect();
+      if (cx + bw / 2 > r.left - sr.left - 4 && cx - bw / 2 < r.right - sr.left + 4) topLimit = Math.max(topLimit, r.bottom - sr.top + 4);
+    }
+    let below = py - bh - 16 < topLimit;
+    if (below) py = py + 40 * scale;
     d.el.classList.toggle('below', below);
     d.el.style.left = cx + 'px'; d.el.style.top = (below ? py : py - 6) + 'px';
     d.el.style.setProperty('--tail', Math.max(14, Math.min(bw - 14, bw / 2 + (px - cx))) + 'px');

@@ -91,7 +91,7 @@ const OUTDIR = path.join(__dirname, 'out') + path.sep; fs.mkdirSync(OUTDIR, { re
     // ---- market morning out of order
     await E(() => G.dbg.useSelf('comb')); await idle(); await act('roomLantern'); await exit('linn'); await act('gwen'); await exit('lesterfield'); await hook();
     await act('llib_door'); t = await said(); ok(/dusty shop window/.test(t) && await E(() => G.M.id) === 'lesterfield', 'the bookshop before the stalls: just a dusty shop window (missed on the first pass)');
-    await act('gus'); t = await said(); ok(/rested and ready/.test(t) && !(await flags()).ch2Done, 'the stables before the bookshop: Gus is ready, but the chapter does not end yet');
+    await act('gus'); t = await said(); ok(/rested and ready|Off to the market first/.test(t) && !(await flags()).ch2Done, 'the stables before the bookshop: Gus is ready, but the chapter does not end yet');
     await act('beatrice', null, [0]); t = await said();
     ok((await flags()).beatriceDone && !/This is my friend Luminara/.test(t), 'Madame Beatrice before Helena: the reading, without Helena\'s introduction');
     const coinsAfterReading = await E(() => G.S.coins);

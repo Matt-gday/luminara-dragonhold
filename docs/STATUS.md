@@ -65,7 +65,19 @@ Design: `docs/chapter-2-plan.md` (four stages, decisions agreed with Matt, book 
     by clicking (`tests/ch2order.js`), reachability of every new place at each time of day, screenshots.
 
 ## Known bugs and rough edges
-1. **Chapter Two needs a human play-test** before it goes live (pacing, the cellar puzzle, the night at the inn).
+1. **Lisa's play-test of Chapter Two (emails of 30 Nov 2026):**
+   - *(fixed, 6 Dec)* The Book of Aetheryon on the table couldn't be clicked (the table under it always won), and the
+     lantern there had the same problem in the morning. Now a click on a small thing's own pixels picks it, and the table
+     itself does the next step with the things on it (book, paper, lantern). Checked by `tests/ch2clicks.js`.
+   - *(fixed)* "aldricC" and "ronaldC" as names in the cellar: they were taken out of the scene before their last
+     lines. Stand-ins like these now always speak under the person's real name.
+   - *(fixed)* A white speech bubble covered the goal line at the top in Jorren's small room. Bubbles now go below
+     the speaker when they would cover the goal line or the place name.
+   - **Not reproduced:** in Chapter One, a black screen with dots after reaching Kraxenville and going into a house,
+     with an empty satchel. A full Chapter One run with preview on, walking into town and clicking every door, shows
+     nothing wrong. Needs more detail (device, new game or continued save, which house).
+   - **Idea from Lisa, not started:** the forest stretch of Chapter Two felt a bit slow; she'd like things to collect
+     in the shadows for points. Ask Matt before designing anything.
 2. Lesterfield's horses and wagons are simple: the wagons sit in the stable yard overnight without horses (the
    horses stand in the yard). Hitching up happens off screen, in Chapter Three's opening line.
 3. *(fixed)* Quest log grouping by chapter, and a Chapter Summary for each finished chapter.

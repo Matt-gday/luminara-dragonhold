@@ -224,7 +224,12 @@ One-time setup: install Node.js (LTS), then in the project folder run `npm insta
   `node tests/controller.js` (a pretend Xbox controller plays through the menus, tips and dialogue),
   `node tests/ch2wheel.js` (Ronald's wheel played like a player: the screen edges, the half-hidden rock),
   `node tests/ch2start.js` (Start at Chapter Two: preview only, its own save slot),
-  `node tests/ch2order.js` (Lesterfield out of order, reloads at night and on market morning, the cellar puzzle by clicking).
+  `node tests/ch2order.js` (Lesterfield out of order, reloads at night and on market morning, the cellar puzzle by clicking),
+  `node tests/ch2clicks.js` (the night at the inn with real mouse clicks and the keyboard: the book and lantern on the table).
+  Debug `act` skips how a player reaches a thing; where small things overlap, also test real clicks (see ch2clicks.js).
+- **Watching a play-test video:** `node tools/videoframes.js "video.mp4"` makes contact sheets (a grid of small
+  timestamped frames) next to the video; `--from 12 --to 22 --every 1 --width 640` looks closer at one moment.
+  Keep Lisa's videos and their frames in `lisa-materials/videos/`.
 - Tests use the debug hooks in `G.dbg` (auto-advance dialogue, act on a target, place the player, exits, reachability).
   Expected "unreachable" results in reach.js: the bog's exit to Lesterfield while the mist hides the trail.
 - Before every commit: `py build.py`; the playthrough of the whole chapter with no errors; the reachability check;

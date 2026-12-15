@@ -1,6 +1,6 @@
 // Luminara offline helper: always tries the internet first (so updates arrive straight away),
 // and falls back to the saved copy when there is no connection.
-const CACHE = 'luminara-v4';
+const CACHE = 'luminara-v5';
 const CORE = ['./', './index.html', './js/audio.js', './js/gfx.js', './js/maps.js', './js/story.js', './js/ch1.js', './js/ch2.js', './js/game.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });

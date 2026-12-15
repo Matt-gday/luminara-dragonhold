@@ -374,7 +374,7 @@
     const f = F(); if (f.cellarDone) return;
     await G.tip('heave');
     await G.cellarPuzzle();
-    f.cellarDone = true; G.refresh(); G.sfx('done'); G.addXP(15);
+    f.cellarDone = true; G.sfx('done'); G.addXP(15);   // (no refresh yet: Aldric and Ronald stay for their lines)
     await nar('The crew heaved the heavy barrels over to the corner with the rest of the ale.');
     await say('ronaldC', 'I doubt my back will ever be the same.');
     await say('aldricC', 'You said that in Brushwood, Ron.');
@@ -386,6 +386,7 @@
     await say('lordenC', 'Come up to the front bench if you need anything.');
     await G.walk('lordenC', 2, 3, 60); G.removeNPC('lordenC');
     if (!f.jorrenDone) await think('Now, the strongbox. Jorren must be somewhere in the tavern.');
+    G.refresh();   // Aldric and Ronald have gone back up to the wagons
   };
   ACT.lorden = async () => {
     const f = F();
@@ -673,8 +674,14 @@
     f.mapReturned = true;
     await think('And now the book goes back on the shelf.');
   }
+  // The book, the paper and the lantern all sit on this small table, so whichever a player clicks (or walks up to and
+  // presses the button at), the table does what comes next with the things on it.
   ACT.roomTable = async () => {
     const f = F();
+    if (f.morning && f.lanternOnTable) return ACT.roomLantern();
+    if (f.slept && !f.morning && !f.mapFound) return ACT.aethBook();
+    if (f.mapCopied && !f.bookShelved) return ACT.aethBook();
+    if (f.mapFound && !f.mapCopied && has('mapPaper')) return USE.roomLantern('mapPaper');
     if (f.mapFound && !f.mapCopied && !has('paper') && !has('mapPaper')) {
       await nar('There were letter-writing tools and paper on the table in her room, so she could draw a copy of the map to bring with her.');
       G.give('paper'); G.refresh(); return;
@@ -700,7 +707,7 @@
     if (item === 'paper') { await think(has('kaloraMap') ? 'The map goes behind the paper, against the glass.' : 'Nothing to trace yet.'); return true; }
     return false;
   };
-  USE.roomTable = async (item) => USE.roomLantern(item);
+  USE.roomTable = async (item) => (F().mapCopied && (item === 'kaloraMap' || item === 'mapPaper')) ? USE.aethBook(item) : USE.roomLantern(item);
   COMBOS['kaloraMap+paper'] = async () => { G.take('kaloraMap', true); G.take('paper', true); G.sfx('combine'); G.give('mapPaper', true); G.notice('Laid the paper over the <b>map</b>', 'kaloraMap', { kind: 'item', desc: ITEMS.mapPaper.desc }); await think("In this dim light, I can't see the lines through the paper. I need light behind it."); };
   SELF.kaloraMap = async () => think('The path winds deep into the Dark Forest. And that signature: Kalora.');
   SELF.mapCopy = async () => think('My copy of the hidden map. It leads into the Dark Forest, where travellers rarely venture.');

@@ -441,8 +441,17 @@ const G = (() => {
       let x = it.x, y = it.y, w = it.w, h = it.h;
       if (it.type === 'npc') { y -= 20; h += 20; }
       if (it.type === 'obj' && it.o.img && !it.o.invisible && !it.o.decal) { const ih = it.o.img.height; const top = (it.o.y + it.o.fh) * T - ih + (it.o.dy || 0); if (top < y) { h += y - top; y = top; } }
-      if (wx >= x - 2 && wx <= x + w + 2 && wy >= y - 2 && wy <= y + h + 2) {
-        const d = Math.abs(wx - (x + w / 2)) + Math.abs(wy - (y + h)) * 0.5 + (it.type === 'npc' ? -20 : 0) + (it.o && it.o.kind === 'house' && !it.o.door ? 30 : 0);
+      // a small loose thing sitting on furniture (a book or lantern on a table) is hit on its own drawn pixels, even where
+      // they stick out past its tile, and wins over the furniture under it
+      const o = it.o;
+      let onPixels = false;
+      if (o && o.img && !o.solid && !o.decal && !o.invisible && o.kind !== 'house') {
+        const ix = o.x * T + (o.dx != null ? o.dx : Math.round((o.fw * T - o.img.width) / 2)), iy = (o.y + o.fh) * T - o.img.height + (o.dy || 0);
+        onPixels = wx >= ix - 1 && wx <= ix + o.img.width + 1 && wy >= iy - 1 && wy <= iy + o.img.height + 1;
+      }
+      if (onPixels || (wx >= x - 2 && wx <= x + w + 2 && wy >= y - 2 && wy <= y + h + 2)) {
+        let d = Math.abs(wx - (x + w / 2)) + Math.abs(wy - (y + h)) * 0.5 + (it.type === 'npc' ? -20 : 0) + (it.o && it.o.kind === 'house' && !it.o.door ? 30 : 0);
+        if (onPixels) d = -30 - (o.sortOff || 0);
         if (d < bd) { bd = d; best = it; }
       }
     }
@@ -1185,7 +1194,9 @@ const G = (() => {
     if (e) return { name: e.def ? (e.def.nameFn ? S.friendName : e.name) : e.name, color: e.color || (e.def && e.def.color) || '#7a5530', voice: e.voice || 1, ent: e };
     const extra = STORY.SPEAKERS && STORY.SPEAKERS[who];
     if (extra) return Object.assign({ ent: null }, extra);
-    return { name: who, color: '#7a5530', voice: 1, ent: null };
+    // stand-ins for someone in another scene ('aldricC', 'gwenR'…): if one has gone, speak as the person themselves
+    if (/[a-z][A-Z]$/.test(who)) return speakerInfo(who.slice(0, -1));
+    return { name: who.charAt(0).toUpperCase() + who.slice(1), color: '#7a5530', voice: 1, ent: null };
   }
   async function say(who, text, opts = {}) { await flushNotices(); return sayNow(who, text, opts); }
   function sayNow(who, text, opts = {}) {
@@ -1299,9 +1310,17 @@ const G = (() => {
       return;
     }
     if (arrow) arrow.remove();
-    let below = py - bh - 16 < 4;
-    if (below) py = py + 40 * scale;
     const cx = Math.max(bw / 2 + 6, Math.min(W - bw / 2 - 6, px));
+    // keep clear of the goal line and the place name at the top: if the bubble would cover them, it goes below the speaker
+    let topLimit = 4;
+    const sr = stage.getBoundingClientRect();
+    for (const id of ['objective', 'where']) {
+      const el = $(id); if (!el || el.style.display === 'none' || !el.offsetHeight) continue;
+      const r = el.getBoundingClientRect();
+      if (cx + bw / 2 > r.left - sr.left - 4 && cx - bw / 2 < r.right - sr.left + 4) topLimit = Math.max(topLimit, r.bottom - sr.top + 4);
+    }
+    let below = py - bh - 16 < topLimit;
+    if (below) py = py + 40 * scale;
     d.el.classList.toggle('below', below);
     d.el.style.left = cx + 'px'; d.el.style.top = (below ? py : py - 6) + 'px';
     d.el.style.setProperty('--tail', Math.max(14, Math.min(bw - 14, bw / 2 + (px - cx))) + 'px');
